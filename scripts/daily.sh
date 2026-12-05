@@ -4,7 +4,7 @@
 #   1. collect.mjs   digest + topic search → dedupe → local-worker score
 #                    → state/candidates/<date>.json
 #   2. claude -p     the editorial step on the Claude subscription (no API key):
-#                    3 ranked ideas, angles, one question for Jan, German draft
+#                    3 ranked ideas, angles, one question for Jan, English draft
 #                    → state/ideas/<date>.json + drafts/<date>.md
 #   3. deliver.mjs   validate, Telegram, copy to the ubervault staging folder
 # Run from anywhere. A failed step 1 or 2 still runs step 3, which then tells
