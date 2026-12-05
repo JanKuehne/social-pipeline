@@ -26,8 +26,10 @@ Daily news → 3 ranked LinkedIn post ideas with English drafts for Jan. Brief:
                                  → skip stories used in last 14 days
                                  → score: local-worker 70% + heuristic 30%
                                  → state/candidates/<date>.json (top 12)
-         2 claude -p prompts/ideas.md → state/ideas/<date>.json + drafts/<date>.md
-         3 scripts/deliver.mjs   validate → Telegram → ubervault staging copy
+         2 claude -p prompts/ideas.md → state/ideas/<date>.json (one file; each
+                                 idea lists its facts with verbatim quotes)
+         3 scripts/deliver.mjs   validate + grounding check → render
+                                 drafts/<date>.md → ubervault copy → Telegram
 later  npm run finalize -- <date> <rank> "<Jan's answer>"
          claude -p prompts/finalize.md → drafts/<date>-<rank>-final.md
 ```
@@ -48,7 +50,8 @@ actor, entities, kept, language`.
 | `prompts/` | The two Claude steps |
 | `lib/items.mjs` | Item shape, dedupe, heuristic score, sources |
 | `lib/local-model.mjs` | LiteLLM scoring, null on failure (heuristic takes over) |
-| `lib/ideas.mjs` | Validation of Claude's output, Telegram rendering |
+| `lib/ideas.mjs` | Validation of Claude's output, Telegram and markdown rendering |
+| `lib/grounding.mjs` | Checks every source URL, quote and figure of an idea against the candidates |
 | `state/`, `drafts/` | Daily output, gitignored |
 | `docs/sample/` | One real run (5 Dec 2026) for reference |
 

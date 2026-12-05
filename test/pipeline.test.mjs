@@ -80,3 +80,48 @@ test("inbox source keeps its folder name as origin", () => {
   const { items } = readDigest(new URL("fixtures/items", import.meta.url).pathname, "2026-12-05", 2, "youtube");
   assert.ok(items.every((i) => i.origin === "youtube"));
 });
+
+// ── Source grounding ─────────────────────────────────────────────────────────
+import { checkGrounding, figures } from "../lib/grounding.mjs";
+import { renderMarkdown } from "../lib/ideas.mjs";
+
+const sample = () => JSON.parse(readFileSync(new URL("../docs/sample/ideas-2026-12-05.json", import.meta.url)));
+const sampleCandidates = JSON.parse(readFileSync(new URL("../docs/sample/candidates-2026-12-05.json", import.meta.url))).candidates;
+
+test("figures: digits, decimals, thousands, number words", () => {
+  assert.deepEqual(figures("95.03% of 8,595; Four banks, 1,5 Mrd"), [95.03, 8595, 1.5, 4]);
+});
+
+test("grounding: the sample run is fully traceable", () => {
+  assert.deepEqual(checkGrounding(sample(), sampleCandidates), []);
+});
+
+test("grounding: an invented figure, quote or source is reported", () => {
+  const doc = sample();
+  doc.ideas[0].draft = doc.ideas[0].draft.replace("roughly 95%", "roughly 97%");
+  doc.ideas[1].facts[0].quote = "at least 40% of reserves as bank deposits";
+  doc.ideas[2].source_urls.push("https://esma.europa.eu/made-up");
+  const p = checkGrounding(doc, sampleCandidates);
+  assert.ok(p.some((x) => /idea 1: figure\(s\).*97/.test(x)), p.join("\n"));
+  assert.ok(p.some((x) => /idea 2: quote not found/.test(x)));
+  assert.ok(p.some((x) => /idea 3: source not among the candidates/.test(x)));
+});
+
+test("grounding: figures on the [JAN: …] line are Jan's and not checked", () => {
+  const doc = sample();
+  doc.ideas[0].draft = doc.ideas[0].draft.replace("[JAN:", "[JAN: 7 of 10 banks say,");
+  assert.deepEqual(checkGrounding(doc, sampleCandidates), []);
+});
+
+test("validateIdeas wants exactly one [JAN: …] line", () => {
+  const doc = sample();
+  doc.ideas[0].draft = doc.ideas[0].draft.replace(/^\[JAN:.*$/m, "");
+  assert.ok(validateIdeas(doc).some((x) => /0 \[JAN/.test(x)));
+});
+
+test("markdown is rendered from the JSON and carries the facts", () => {
+  const md = renderMarkdown(sample(), cfg.pillars);
+  assert.match(md, /## 1 · Euro stablecoins/);
+  assert.match(md, /Facts used, as the source has them/);
+  assert.equal(md, readFileSync(new URL("../docs/sample/drafts-2026-12-05.md", import.meta.url), "utf8"));
+});

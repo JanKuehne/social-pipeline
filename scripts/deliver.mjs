@@ -11,10 +11,11 @@
  * ENV (.env.local): TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, VAULT_STAGING_DIR
  */
 
-import { copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT, argValue, loadEnv, today } from "../lib/env.mjs";
-import { telegramMessages, validateIdeas } from "../lib/ideas.mjs";
+import { checkGrounding } from "../lib/grounding.mjs";
+import { renderMarkdown, telegramMessages, validateIdeas } from "../lib/ideas.mjs";
 
 const args = process.argv.slice(2);
 const env = loadEnv();
@@ -42,17 +43,47 @@ if (!existsSync(ideasPath)) {
   process.exit(1);
 }
 
-const doc = JSON.parse(readFileSync(ideasPath, "utf8"));
+let doc;
+try {
+  doc = JSON.parse(readFileSync(ideasPath, "utf8"));
+} catch (err) {
+  await telegram(`⚠️ Post ideas ${date}: the ideas file is not valid JSON (${err.message.slice(0, 120)}).`);
+  process.exit(1);
+}
 const problems = validateIdeas(doc);
+if (problems.some((p) => p === "no ideas array")) {
+  await telegram(`⚠️ Post ideas ${date}: the ideas file has no ideas in it.`);
+  process.exit(1);
+}
+if (doc.date !== date) problems.push(`file is dated ${doc.date}, not ${date}`);
+
+// Source grounding against the candidates the Claude step was given.
+const candidatesPath = argValue(args, "--candidates") || join(ROOT, "state/candidates", `${date}.json`);
+if (existsSync(candidatesPath)) {
+  const { candidates } = JSON.parse(readFileSync(candidatesPath, "utf8"));
+  problems.push(...checkGrounding(doc, candidates));
+} else {
+  problems.push("no candidates file, sources not checked");
+}
 if (problems.length) console.warn(`⚠ ${problems.length} problem(s):\n  ${problems.join("\n  ")}`);
-if (problems.some((p) => p === "no ideas array")) process.exit(1);
+
+// The readable copy comes from the JSON, so the two cannot differ. Written and
+// copied to the vault before Telegram: a rejected message must not cost the file.
+const pillars = JSON.parse(readFileSync(join(ROOT, "config/pillars.json"), "utf8")).pillars;
+const md = renderMarkdown(doc, pillars) + (problems.length ? `\n**Checks**\n${problems.map((p) => `- ${p}`).join("\n")}\n` : "");
+if (dry) {
+  console.log(`\n--- drafts/${date}.md (dry run, not written) ---\n${md}`);
+} else {
+  mkdirSync(join(ROOT, "drafts"), { recursive: true });
+  writeFileSync(draftPath, md);
+  if (env.VAULT_STAGING_DIR) {
+    mkdirSync(env.VAULT_STAGING_DIR, { recursive: true });
+    copyFileSync(draftPath, join(env.VAULT_STAGING_DIR, `LinkedIn post ideas ${date}.md`));
+    console.log(`vault: copied to ${env.VAULT_STAGING_DIR}`);
+  }
+}
 
 for (const m of telegramMessages(doc)) await telegram(m);
-if (problems.length) await telegram(`⚠️ Checks: ${problems.join("; ")}`);
-
-if (env.VAULT_STAGING_DIR && existsSync(draftPath) && !dry) {
-  mkdirSync(env.VAULT_STAGING_DIR, { recursive: true });
-  copyFileSync(draftPath, join(env.VAULT_STAGING_DIR, `LinkedIn post ideas ${date}.md`));
-  console.log(`vault: copied to ${env.VAULT_STAGING_DIR}`);
-}
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+if (problems.length) await telegram(esc(`⚠️ Checks:\n${problems.map((p) => `• ${p}`).join("\n")}`.slice(0, 3500)));
 console.log(`delivered ${doc.ideas.length} ideas for ${date}${dry ? " (dry run)" : ""}`);
