@@ -38,7 +38,7 @@ async function telegram(text) {
 }
 
 if (!existsSync(ideasPath)) {
-  await telegram(`⚠️ Post-Ideen ${date}: keine Ideen geschrieben. Log: ~/Library/Logs/social-pipeline/`);
+  await telegram(`⚠️ Post ideas ${date}: nothing was written. Log: ~/Library/Logs/social-pipeline/`);
   process.exit(1);
 }
 
@@ -48,11 +48,11 @@ if (problems.length) console.warn(`⚠ ${problems.length} problem(s):\n  ${probl
 if (problems.some((p) => p === "no ideas array")) process.exit(1);
 
 for (const m of telegramMessages(doc)) await telegram(m);
-if (problems.length) await telegram(`⚠️ Prüfhinweise: ${problems.join("; ")}`);
+if (problems.length) await telegram(`⚠️ Checks: ${problems.join("; ")}`);
 
 if (env.VAULT_STAGING_DIR && existsSync(draftPath) && !dry) {
   mkdirSync(env.VAULT_STAGING_DIR, { recursive: true });
-  copyFileSync(draftPath, join(env.VAULT_STAGING_DIR, `LinkedIn Post-Ideen ${date}.md`));
+  copyFileSync(draftPath, join(env.VAULT_STAGING_DIR, `LinkedIn post ideas ${date}.md`));
   console.log(`vault: copied to ${env.VAULT_STAGING_DIR}`);
 }
 console.log(`delivered ${doc.ideas.length} ideas for ${date}${dry ? " (dry run)" : ""}`);

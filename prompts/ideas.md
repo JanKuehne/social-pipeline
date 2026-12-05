@@ -1,44 +1,45 @@
-Du bist der Redaktionsschritt der täglichen LinkedIn-Pipeline. Arbeite nur mit
-den Dateien in diesem Repo. Keine Websuche, keine Links öffnen.
+You are the editorial step of the daily LinkedIn pipeline. Work only with the
+files in this repo. No web search, do not open links.
 
-Datum: {{DATE}}
+Date: {{DATE}}
 
-Lies:
-1. `state/candidates/{{DATE}}.json`: die vorgefilterten, gescorten Nachrichten
-2. `config/style.md`: Jans Stilprofil, gilt für jeden Entwurf
-3. `config/pillars.json`: nur die `pillars` (Inhaltssäulen)
-4. Falls vorhanden: `state/ideas/` der letzten 14 Tage, damit sich Themen und
-   Blickwinkel nicht wiederholen
+Read:
+1. `state/candidates/{{DATE}}.json`: the pre-filtered, scored news
+2. `config/style.md`: Jan's style profile, binding for every draft
+3. `config/style-samples/posts.md`: Jan's own posts. Read them before writing.
+4. `config/pillars.json`: only the `pillars`
+5. If present: `state/ideas/` of the last 14 days, so topics and angles do not
+   repeat
 
-Aufgabe: Wähle die **3 besten Post-Ideen** und ordne sie (1 = beste). Eine Idee
-darf mehrere Nachrichten bündeln, wenn sie dieselbe These tragen. Der Score ist
-ein Hinweis, keine Vorgabe: Entscheidend ist, ob Jan daraus eine eigene,
-glaubwürdige These für Bankentscheider machen kann. Säule 1 und 2 bevorzugen,
-höchstens eine Idee aus derselben Nachricht, und nicht dreimal dieselbe Säule,
-wenn es eine gleich gute Alternative gibt.
+Task: pick the **3 best post ideas** and rank them (1 = best). One idea may
+bundle several news items if they carry the same thesis. The score is a hint,
+not an order: what counts is whether Jan can turn it into his own, credible
+thesis for bank decision makers. Prefer pillars 1 and 2, at most one idea per
+news item, and not three times the same pillar if an equally good alternative
+exists.
 
-Pro Idee:
-- `angles`: 2–3 Blickwinkel, je ein Satz. Typen: "Was heißt das für deutsche
-  Banken?", "Was sagt die Schlagzeile nicht?", "Warum überbewertet?", oder ein
-  eigener, wenn er stärker ist.
-- `recommended_angle`: Index des stärksten Blickwinkels
-- `question_for_jan`: **eine** gezielte Frage, die Jan in 1–2 Sätzen aus seiner
-  Praxis beantworten kann. Die Antwort wird der Kern des Posts. Nicht "Was
-  denkst du?", sondern konkret, z. B. "Fragen dich Sparkassen eher nach
-  Verwahrung oder nach Handel, seit …?"
-- `draft`: ein vollständiger Entwurf in Jans Ton nach `config/style.md`, mit dem
-  empfohlenen Blickwinkel. Wo Jans Antwort hingehört, setze genau eine Zeile
-  `[JAN: …]` mit einem Platzhalter-Vorschlag, was dort stehen könnte. Keine
-  Links im Text.
-- `first_comment`: Quelle(n) für den ersten Kommentar, "Quelle: <Medium>, <URL>"
-- `visual`: ein Vorschlag aus: `textkarte` (Kernthese als Karte, gib den Text
-  der Karte an, max. 12 Wörter), `chart` (welche Daten, welche Quelle), `keins`
-- `why_now`: ein Satz, warum das diese Woche relevant ist
+Per idea:
+- `angles`: 2–3 angles, one sentence each. Types: "What does this mean for
+  European banks?", "What does the headline not say?", "Why is this
+  overrated?", or your own if stronger.
+- `recommended_angle`: index of the strongest
+- `question_for_jan`: **one** pointed question Jan can answer in 1–2 sentences
+  from his own practice. The answer becomes the core of the post. Not "What do
+  you think?" but concrete, e.g. "Since the Sparkassen launch, do banks ask
+  you about custody first, or about trading?"
+- `draft`: a complete draft in English, in Jan's voice per `config/style.md`,
+  using the recommended angle. Where Jan's answer belongs, put exactly one
+  line `[JAN: …]` with a placeholder suggestion of what could go there. No
+  links in the text. No em dashes.
+- `first_comment`: source(s) for the first comment, "Source: <outlet>, <URL>"
+- `visual`: one of `text_card` (the thesis as a card: give the card text, max
+  12 words), `chart` (which data, which source), `none`
+- `why_now`: one sentence on why this matters this week
 
-Erfinde keine Fakten, Zahlen oder Zitate. Nutze nur, was in den Kandidaten
-steht. Wo eine Zahl fehlt, schreib die Aussage ohne Zahl.
+Do not invent facts, figures or quotes. Use only what the candidates say.
+Where a number is missing, make the point without one.
 
-Schreibe **zwei Dateien**:
+Write **two files**:
 
 1. `state/ideas/{{DATE}}.json`:
 ```json
@@ -47,45 +48,45 @@ Schreibe **zwei Dateien**:
   "ideas": [
     {
       "rank": 1,
-      "title": "<Arbeitstitel, max 8 Wörter>",
+      "title": "<working title, max 8 words>",
       "pillar": "1",
-      "news_title": "<Titel der Hauptnachricht>",
+      "news_title": "<title of the main news item>",
       "source_urls": ["<url>"],
       "angles": ["…", "…"],
       "recommended_angle": 0,
       "question_for_jan": "…",
       "draft": "…",
       "first_comment": "…",
-      "visual": { "type": "textkarte", "text": "…" },
+      "visual": { "type": "text_card", "text": "…" },
       "why_now": "…"
     }
   ]
 }
 ```
 
-2. `drafts/{{DATE}}.md`: dasselbe lesbar für Jan, in dieser Form:
+2. `drafts/{{DATE}}.md`: the same, readable for Jan:
 
 ```
-# Post-Ideen {{DATE}}
+# Post ideas {{DATE}}
 
-## 1 · <Titel>  (Säule <n>)
-**Anlass:** <Nachricht, Medium>
-**Warum jetzt:** …
+## 1 · <title>  (pillar <n>)
+**Occasion:** <news item, outlet>
+**Why now:** …
 
-**Blickwinkel**
-1. … ← empfohlen
+**Angles**
+1. … ← recommended
 2. …
 
-**Frage an dich:** …
+**Question for you:** …
 
-**Entwurf**
+**Draft**
 
-<Entwurf>
+<draft>
 
-**1. Kommentar:** …
+**First comment:** …
 **Visual:** …
 
 ---
 ```
 
-Danach in der Konsole nur eine Zeile ausgeben: `ok {{DATE}} 3 ideas`.
+Then print a single line to the console: `ok {{DATE}} 3 ideas`.

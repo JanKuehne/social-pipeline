@@ -1,7 +1,7 @@
 # social-pipeline
 
 Every weekday morning: today's crypto/banking news → 3 ranked LinkedIn post
-ideas, each with 2–3 angles, one question for Jan and a German draft, sent to
+ideas, each with 2–3 angles, one question for Jan and an English draft, sent to
 Telegram and dropped in the ubervault. Jan answers the question, runs
 `finalize`, posts by hand. See `CLAUDE.md` for the flow, `docs/sample/` for a
 real run.
@@ -35,7 +35,7 @@ Weekdays 07:05 Berlin, after the news digest (06:30).
 ## Finalize a post
 
 ```zsh
-npm run finalize -- 2026-12-05 1 "Die meisten Häuser fragen nicht nach eigener Emission, sondern nach Zugang für Firmenkunden."
+npm run finalize -- 2026-12-05 1 "Most banks I talk to don't want to issue. They want their corporate clients to be able to hold and settle USDC and EURC."
 ```
 
 ## Cost
