@@ -1,0 +1,9 @@
+.env.local
+node_modules/
+.DS_Store
+# daily output stays on the Studio
+state/candidates/
+state/ideas/
+drafts/*.md
+!drafts/README.md
+inbox/*/

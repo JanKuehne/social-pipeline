@@ -1,0 +1,192 @@
+{
+  "date": "2026-12-05",
+  "generated_at": "2026-12-05T20:01:56.222Z",
+  "model_used": false,
+  "total_stories": 11,
+  "log": [
+    "digest: 12 items from 1 file(s) in test/fixtures/items",
+    "serper: skipped (--no-search)",
+    "merged: 12 → 11 stories",
+    "local-worker: skipped (--no-model)"
+  ],
+  "candidates": [
+    {
+      "id": "2b693357ec",
+      "title": "USDC holds 95% of the EU's tracked MiCA stablecoin market",
+      "summary": "EBA report: 45 MiCA e-money tokens (24 euro, 13 dollar); USDC has 95.03% of observable market value, euro tokens about 1%. — EBA report of 1 Dec 2026, data as of 30 Sep: 45 EMTs, of which 24 euro, 13 USD. Market value observable for only 16 of 45. USDC 95.03%, USDG 3.77%, EURC 0.68%, EURCV 0.26%. Observable value ~$79bn vs ~$36bn two years earlier. 21 e-money institutions and 4 credit institutions issued tokens; bank issuers Banking Circle (EURI, ~$38m), ODDO BHF, CACEIS, Bison Bank. Qivalis, a 37-bank consortium, got Dutch EMI authorisation on 14 Oct. EBA took direct oversight of parts of Circle's EU issuer on 12 Nov.",
+      "url": "https://crypto.news/usdc-eu-mica-stablecoin-market-eba",
+      "sources": [
+        "crypto.news",
+        "CoinSpectator"
+      ],
+      "links": [
+        "https://crypto.news/usdc-eu-mica-stablecoin-market-eba",
+        "https://coinspectator.com/cryptonews/2026/12/02/usdc-holds-95-of-the-eus-tracked-mica-stablecoin-market"
+      ],
+      "published": "2026-12-02T19:00:00Z",
+      "language": "en",
+      "digest_kept": true,
+      "digest_topic": "stablecoins",
+      "why_it_matters": "Euro stablecoins remain marginal despite more launches; bank-issued tokens barely visible.",
+      "origin": "digest",
+      "score": 7.8,
+      "pillar": "1",
+      "score_reason": "S1:9 S2:1",
+      "scored_by": "heuristic"
+    },
+    {
+      "id": "d3d1c336ff",
+      "title": "ESMA Urges Unauthorised Crypto Firms to Wind Down EU Activity",
+      "summary": "Five months after the MiCA transition ended, ESMA tells unauthorised CASPs to stop onboarding and wind down EU business in an orderly way. — ESMA statement: unauthorised CASPs should stop onboarding EU clients and marketing, limit services to selling/transferring assets and closing positions, and tell clients a deadline after which positions are closed automatically. Non-EU providers cannot serve or solicit EU clients. MiCA bars CASPs from outsourcing custody to firms not authorised as CASPs. Transitional period ended 1 July 2026.",
+      "url": "https://wisevoter.com/world/2026/12/03/esma-unauthorised-crypto-firms-wind-down-eu",
+      "sources": [
+        "Wisevoter"
+      ],
+      "links": [
+        "https://wisevoter.com/world/2026/12/03/esma-unauthorised-crypto-firms-wind-down-eu"
+      ],
+      "published": "2026-12-03T13:50:00Z",
+      "language": "en",
+      "digest_kept": true,
+      "digest_topic": "regulation",
+      "why_it_matters": "Enforcement phase of MiCA begins; clients of unlicensed platforms need a new home.",
+      "origin": "digest",
+      "score": 7,
+      "pillar": "1",
+      "score_reason": "S1:5 S2:1",
+      "scored_by": "heuristic"
+    },
+    {
+      "id": "38cec381f7",
+      "title": "EU Stablecoins Show Little Activity Under MiCA",
+      "summary": "Most MiCA-authorised stablecoins show little trading or issuance.",
+      "url": "https://wisevoter.com/world/2026/12/02/eu-mica-stablecoins-little-market-activity",
+      "sources": [
+        "Wisevoter"
+      ],
+      "links": [
+        "https://wisevoter.com/world/2026/12/02/eu-mica-stablecoins-little-market-activity"
+      ],
+      "published": "2026-12-02T12:00:00Z",
+      "language": "en",
+      "digest_kept": false,
+      "digest_topic": null,
+      "why_it_matters": null,
+      "origin": "digest",
+      "score": 5.5,
+      "pillar": "1",
+      "score_reason": "S1:3 S2:1",
+      "scored_by": "heuristic"
+    },
+    {
+      "id": "d6d19961f6",
+      "title": "ECB Wants MiCA's 30% Bank-Deposit Rule for Stablecoins Cut",
+      "summary": "ECB Financial Stability Review (18 Nov) suggests replacing MiCA's minimum bank-deposit share for stablecoin reserves with liquidity requirements. — MiCA today: at least 30% of reserves as bank deposits for non-significant tokens, 60% for significant ones. ECB review says these could be replaced by minimum liquidity requirements, to cut contagion between banks and stablecoins: a run on a token could force deposit withdrawals. ESCB paper: average 0.53% on corporate sight deposits in April 2026. EBA drafts: concentration limits 25% with one G-SIB, 15% other large banks, 5% others. Needs a MiCA amendment; Commission report due by 30 June 2027.",
+      "url": "https://onesafe.io/blog/ecb-mica-stablecoin-reserve-rule-30-percent-deposits-liquidity-floors",
+      "sources": [
+        "OneSafe"
+      ],
+      "links": [
+        "https://onesafe.io/blog/ecb-mica-stablecoin-reserve-rule-30-percent-deposits-liquidity-floors"
+      ],
+      "published": "2026-11-24T09:00:00Z",
+      "language": "en",
+      "digest_kept": true,
+      "digest_topic": "stablecoins",
+      "why_it_matters": "Banks earn deposits from stablecoin reserves today; ECB wants to loosen that link.",
+      "origin": "digest",
+      "score": 5.1,
+      "pillar": "1",
+      "score_reason": "S1:3 S2:1",
+      "scored_by": "heuristic"
+    },
+    {
+      "id": "76065d3623",
+      "title": "MiCA After the Deadline: Four Routes Into the EU and the Line a Partner Cannot Cross",
+      "summary": "Explainer on market entry routes after MiCA: own licence, acquisition, white-label partner, reverse solicitation.",
+      "url": "https://hipther.com/news/2026/12/02/162221/mica-after-the-deadline-four-routes-into-the-eu-and-the-line-a-partner-cannot-cross",
+      "sources": [
+        "Hipther"
+      ],
+      "links": [
+        "https://hipther.com/news/2026/12/02/162221/mica-after-the-deadline-four-routes-into-the-eu-and-the-line-a-partner-cannot-cross"
+      ],
+      "published": "2026-12-02T10:00:00Z",
+      "language": "en",
+      "digest_kept": false,
+      "digest_topic": null,
+      "why_it_matters": null,
+      "origin": "digest",
+      "score": 5.1,
+      "pillar": "1",
+      "score_reason": "S1:2 S2:1",
+      "scored_by": "heuristic"
+    },
+    {
+      "id": "5099c08bb8",
+      "title": "Germany's Sparkasse bank begins crypto services rollout for 50M customers",
+      "summary": "Sparkassen start crypto trading in their app, DekaBank executes and holds custody; local banks activate one by one.",
+      "url": "https://cryptobriefing.com/germanys-sparkasse-bank-begins-crypto-services-rollout-for-50m-customers",
+      "sources": [
+        "Crypto Briefing"
+      ],
+      "links": [
+        "https://cryptobriefing.com/germanys-sparkasse-bank-begins-crypto-services-rollout-for-50m-customers"
+      ],
+      "published": "2026-10-20T08:00:00Z",
+      "language": "en",
+      "digest_kept": true,
+      "digest_topic": null,
+      "why_it_matters": null,
+      "origin": "digest",
+      "score": 4.5,
+      "pillar": "2",
+      "score_reason": "S2:4",
+      "scored_by": "heuristic"
+    },
+    {
+      "id": "06036c55fc",
+      "title": "MiCA Stablecoins: The EBA Can Price Only 16 Of 45",
+      "summary": "EBA could observe market value for only 16 of 45 MiCA e-money tokens.",
+      "url": "https://blockchainreporter.net/eba-mica-stablecoin-market-report",
+      "sources": [
+        "Blockchain Reporter"
+      ],
+      "links": [
+        "https://blockchainreporter.net/eba-mica-stablecoin-market-report"
+      ],
+      "published": "2026-12-03T08:00:00Z",
+      "language": "en",
+      "digest_kept": false,
+      "digest_topic": null,
+      "why_it_matters": null,
+      "origin": "digest",
+      "score": 4,
+      "pillar": "1",
+      "score_reason": "S1:4",
+      "scored_by": "heuristic"
+    },
+    {
+      "id": "f1d7e21816",
+      "title": "ESMA Moves to Scrap MiCA's Manual Crypto Register by 2027",
+      "summary": "ESMA plans a searchable MiCA register replacing the interim CSV files in 2027.",
+      "url": "https://coinpaprika.com/news/esma-moves-scrap-micas-manual-crypto-register",
+      "sources": [
+        "Coinpaprika"
+      ],
+      "links": [
+        "https://coinpaprika.com/news/esma-moves-scrap-micas-manual-crypto-register"
+      ],
+      "published": "2026-11-29T10:00:00Z",
+      "language": "en",
+      "digest_kept": false,
+      "digest_topic": null,
+      "why_it_matters": null,
+      "origin": "digest",
+      "score": 1.8,
+      "pillar": "1",
+      "score_reason": "S1:2",
+      "scored_by": "heuristic"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "social-pipeline",
+  "private": true,
+  "type": "module",
+  "description": "Daily news \u2192 ranked LinkedIn post ideas with German drafts. Never auto-posts.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "collect": "node scripts/collect.mjs",
+    "deliver": "node scripts/deliver.mjs",
+    "daily": "zsh scripts/daily.sh",
+    "test": "node --test",
+    "finalize": "zsh scripts/finalize.sh"
+  }
+}

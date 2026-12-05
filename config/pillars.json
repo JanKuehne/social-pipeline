@@ -1,0 +1,31 @@
+{
+  "pillars": {
+    "1": {
+      "name": "Einordnung mit klarer Meinung",
+      "about": "MiCA, Stablecoins, Banken im Kryptomarkt: was eine Nachricht für europäische und besonders deutsche Banken heißt",
+      "keywords": ["mica", "casp", "stablecoin", "emt", "e-money token", "esma", "eba", "bafin", "finma", "regulation", "regulierung", "lizenz", "license", "licence", "authoris", "authoriz", "zulassung", "kryptowerte", "digital euro", "digitaler euro", "travel rule", "dlt pilot", "eurc", "usdc", "usdt", "tether", "circle"]
+    },
+    "2": {
+      "name": "Beobachtungen aus der Praxis",
+      "about": "Was Banken in Gesprächen wirklich umtreibt: Custody, Handel, Tokenisierung, Make-or-buy, Partnerschaften",
+      "keywords": ["bank", "banken", "sparkasse", "volksbank", "genossenschaft", "custody", "verwahrung", "kryptoverwahrung", "tokeniz", "tokenis", "rwa", "settlement", "trading", "handel", "partnership", "partnerschaft", "white label", "white-label", "wealth", "private bank", "asset manager", "etp", "etf"]
+    },
+    "3": {
+      "name": "Persönliches",
+      "about": "Der eigene Weg (Warburg, Börse Stuttgart, Coinbase). Kommt nicht aus News: nur wenn eine Nachricht direkt an diese Stationen anknüpft",
+      "keywords": ["warburg", "börse stuttgart", "boerse stuttgart", "bsdex", "coinbase"]
+    }
+  },
+  "boost": {
+    "german_market": ["deutschland", "germany", "german", "deutsche", "dach", "österreich", "austria", "schweiz", "switzerland", "bafin", "finma", "sparkasse", "volksbank", "dz bank", "commerzbank", "deutsche bank", "lbbw", "helaba", "dekabank"],
+    "trusted_sources": ["theblock.co", "coindesk.com", "decrypt.co", "bloomberg.com", "reuters.com", "ft.com", "wsj.com", "ledgerinsights.com", "handelsblatt.com", "faz.net", "boersen-zeitung.de", "finews.ch", "esma.europa.eu", "bafin.de"]
+  },
+  "drop": ["price prediction", "kursprognose", "memecoin", "meme coin", "airdrop", "nft drop", "giveaway", "sponsored", "press release"],
+  "topic_queries": [
+    { "q": "MiCA (CASP OR Lizenz OR license)", "hl": "de", "gl": "de" },
+    { "q": "Stablecoin (Bank OR Banken OR EMT)", "hl": "de", "gl": "de" },
+    { "q": "Bank Krypto (Verwahrung OR Handel OR Custody)", "hl": "de", "gl": "de" },
+    { "q": "MiCA stablecoin bank Europe", "hl": "en", "gl": "de" },
+    { "q": "tokenization bank Europe", "hl": "en", "gl": "de" }
+  ]
+}
