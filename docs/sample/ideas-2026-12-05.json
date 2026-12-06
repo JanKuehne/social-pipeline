@@ -11,6 +11,24 @@
         "https://blockchainreporter.net/eba-mica-stablecoin-market-report",
         "https://wisevoter.com/world/2026/12/02/eu-mica-stablecoins-little-market-activity"
       ],
+      "facts": [
+        {
+          "claim": "45 e-money tokens under MiCA, 24 in euro, 13 in dollar",
+          "quote": "45 EMTs, of which 24 euro, 13 USD"
+        },
+        {
+          "claim": "USDC holds about 95% of the value the EBA can observe",
+          "quote": "USDC has 95.03% of observable market value, euro tokens about 1%"
+        },
+        {
+          "claim": "Four banks issue their own token",
+          "quote": "21 e-money institutions and 4 credit institutions issued tokens"
+        },
+        {
+          "claim": "A 37-bank consortium was authorised in October",
+          "quote": "Qivalis, a 37-bank consortium, got Dutch EMI authorisation on 14 Oct"
+        }
+      ],
       "angles": [
         "What does the headline not say? There are almost twice as many euro tokens as dollar tokens. Europe is not short of issuers, it is short of usage.",
         "What does this mean for European banks? A bank planning its own euro token joins a field of 24 that together hold about 1% of the market.",
@@ -24,6 +42,7 @@
         "type": "chart",
         "text": "Two bars side by side: number of tokens (24 EUR / 13 USD / 8 other) vs share of observable market value (USDC 95%, euro tokens ~1%). Source: EBA, data as of 30 Sep 2026"
       },
+      "sensitivity": null,
       "why_now": "EBA report of 1 December, the first official stock-take of stablecoins under MiCA."
     },
     {
@@ -33,6 +52,24 @@
       "news_title": "ECB Wants MiCA's 30% Bank-Deposit Rule for Stablecoins Cut",
       "source_urls": [
         "https://onesafe.io/blog/ecb-mica-stablecoin-reserve-rule-30-percent-deposits-liquidity-floors"
+      ],
+      "facts": [
+        {
+          "claim": "MiCA requires 30% of reserves in bank deposits, 60% for significant tokens",
+          "quote": "at least 30% of reserves as bank deposits for non-significant tokens, 60% for significant ones"
+        },
+        {
+          "claim": "The ECB suggests liquidity requirements instead",
+          "quote": "ECB review says these could be replaced by minimum liquidity requirements"
+        },
+        {
+          "claim": "The ECB's reasoning is contagion through deposit outflows",
+          "quote": "a run on a token could force deposit withdrawals"
+        },
+        {
+          "claim": "It needs a MiCA amendment; Commission report due June 2027",
+          "quote": "Needs a MiCA amendment; Commission report due by 30 June 2027"
+        }
       ],
       "angles": [
         "What does this mean for European banks? Today 30 to 60% of reserves must sit in bank deposits. That is deposit business the ECB wants to take away again.",
@@ -47,6 +84,7 @@
         "type": "text_card",
         "text": "Stablecoin issuers must hold 30-60% in bank deposits. The ECB wants that gone."
       },
+      "sensitivity": null,
       "why_now": "The ECB's position has been on the table for two weeks and the MiCA review debate is starting."
     },
     {
@@ -56,6 +94,20 @@
       "news_title": "ESMA Urges Unauthorised Crypto Firms to Wind Down EU Activity",
       "source_urls": [
         "https://wisevoter.com/world/2026/12/03/esma-unauthorised-crypto-firms-wind-down-eu"
+      ],
+      "facts": [
+        {
+          "claim": "ESMA tells unlicensed providers to wind down, five months after the transition ended",
+          "quote": "Five months after the MiCA transition ended, ESMA tells unauthorised CASPs to stop onboarding and wind down EU business in an orderly way"
+        },
+        {
+          "claim": "No new clients, no marketing; sell, transfer, close",
+          "quote": "unauthorised CASPs should stop onboarding EU clients and marketing, limit services to selling/transferring assets and closing positions"
+        },
+        {
+          "claim": "Custody may not be outsourced to a firm that is not a CASP",
+          "quote": "MiCA bars CASPs from outsourcing custody to firms not authorised as CASPs"
+        }
       ],
       "angles": [
         "What does this mean for European banks? Clients of unlicensed providers need a new home. Banks with a crypto offering are the obvious address.",
@@ -70,6 +122,7 @@
         "type": "text_card",
         "text": "Custody only with licensed CASPs. That includes your partner."
       },
+      "sensitivity": null,
       "why_now": "ESMA statement of 3 December, the first clear step into the enforcement phase."
     }
   ]
