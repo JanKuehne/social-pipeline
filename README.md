@@ -24,13 +24,17 @@ zsh scripts/daily.sh && tail -50 ~/Library/Logs/social-pipeline/run-$(date +%F).
 
 ## Schedule
 
+A root LaunchDaemon, so it also runs after an authrestart, when nobody is
+logged in. Claude Code needs a long-lived token there, once:
+
 ```zsh
-sed "s|__HOME__|$HOME|g" launchd/com.jankuehne.social-pipeline.plist \
-  > ~/Library/LaunchAgents/com.jankuehne.social-pipeline.plist
-launchctl load ~/Library/LaunchAgents/com.jankuehne.social-pipeline.plist
+claude setup-token        # put the token in .env.local as CLAUDE_CODE_OAUTH_TOKEN
+sudo install -m 644 -o root -g wheel launchd/com.jan.social-pipeline.plist /Library/LaunchDaemons/
+sudo launchctl bootstrap system /Library/LaunchDaemons/com.jan.social-pipeline.plist
 ```
 
-Weekdays 07:05 Berlin, after the news digest (06:30).
+Weekdays 07:05 Berlin, after the news digest (06:30). Test the daemon's
+environment with `env -i HOME=$HOME PATH=/opt/homebrew/bin:$HOME/.local/bin:/usr/bin:/bin zsh scripts/daily.sh`.
 
 ## Visuals
 

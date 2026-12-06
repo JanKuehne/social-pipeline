@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  social-pipeline: weekdays 07:05 Berlin, after the news digest (06:30) and
+  before the morning memo (07:15).
+
+  A LaunchDaemon, not a LaunchAgent: FileVault is on, and after an authrestart
+  the Studio sits at the login window with nobody logged in, where agents do
+  not run. UserName jankuehne: the repo, the vault and .env.local are his.
+  Claude Code has no keychain login here, so it uses CLAUDE_CODE_OAUTH_TOKEN
+  from .env.local (`claude setup-token`).
+
+  Daemons read no shell profile: PATH and HOME are set here.
+
+  Install (root): see README "Schedule".
+  /Library/LaunchDaemons/com.jan.social-pipeline.plist  root:wheel 644
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.jan.social-pipeline</string>
+
+    <key>UserName</key>
+    <string>jankuehne</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/zsh</string>
+        <string>/Users/jankuehne/social-pipeline/scripts/daily.sh</string>
+    </array>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/opt/homebrew/bin:/Users/jankuehne/.local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+        <key>HOME</key>
+        <string>/Users/jankuehne</string>
+    </dict>
+
+    <key>StartCalendarInterval</key>
+    <array>
+        <dict><key>Weekday</key><integer>1</integer><key>Hour</key><integer>7</integer><key>Minute</key><integer>5</integer></dict>
+        <dict><key>Weekday</key><integer>2</integer><key>Hour</key><integer>7</integer><key>Minute</key><integer>5</integer></dict>
+        <dict><key>Weekday</key><integer>3</integer><key>Hour</key><integer>7</integer><key>Minute</key><integer>5</integer></dict>
+        <dict><key>Weekday</key><integer>4</integer><key>Hour</key><integer>7</integer><key>Minute</key><integer>5</integer></dict>
+        <dict><key>Weekday</key><integer>5</integer><key>Hour</key><integer>7</integer><key>Minute</key><integer>5</integer></dict>
+    </array>
+
+    <key>RunAtLoad</key>
+    <false/>
+
+    <key>StandardOutPath</key>
+    <string>/Users/jankuehne/Library/Logs/social-pipeline/launchd.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/jankuehne/Library/Logs/social-pipeline/launchd.log</string>
+</dict>
+</plist>
