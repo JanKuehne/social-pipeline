@@ -46,11 +46,15 @@ actor, entities, kept, language`.
 
 ## Visuals
 
-`docs/visual-brief.md` is Jan's brief; `design/tokens.json` holds its values.
+`docs/visual-brief.md` is Jan's brief; `design/tokens.json` holds its values,
+evolved with Jan's Claude Design drafts (square mark top left, darker grey
+`#5F5A53` for small text, upright bars, comparison rows). Where draft and brief
+disagree, the brief wins: nothing under 28px, no hairlines.
 Four templates in `lib/visuals.mjs` (big_number, chart, quote, comparison),
 1080 × 1350, rendered to PNG by a headless Chrome (`lib/chrome.mjs`, no npm
 dependency; fonts are inlined from `design/fonts/`). Rules the code enforces
-and tests check: exactly one accent-coloured element per visual, no text under
+and tests check: exactly one accent-coloured content element per visual (the square top left
+is the fixed mark, `tokens.mark`: accent, ink or none), no text under
 28px, no rule under 3px, source and signature in a fixed footer. No gradients,
 3D, stock photos or emoji, ever. Claude fills data only; layout and colour are
 not its call. Try one by hand:

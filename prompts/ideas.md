@@ -94,24 +94,31 @@ Jan, so a fact you cannot quote does not go in the draft. Specifically:
   material calls for, not the same one three times:
   - `big_number`: one figure carries the post.
     `{ "type": "big_number", "kicker", "number": "95", "unit": "%", "context", "source" }`
-    `number` max 7 characters; `unit` is "%" or a short word ("banks", "bn $");
+    `number` max 7 characters; `unit` is "%" (set next to the number) or a line of up to 60 characters set
+    under it ("euro tokens live under MiCA");
     `context` one sentence, max 110 characters, saying what the number is.
   - `chart`: 2 to 7 data points of the same kind that the source gives.
-    `{ "type": "chart", "kind": "bar"|"line", "kicker", "headline", "unit", "data": [{ "label", "value" }], "highlight": "<label of the one point that matters>", "source" }`
-    `bar` for comparing things, `line` only for the same thing over time.
-    `value` is a number; `label` max 18 characters; `headline` max 70.
+    `{ "type": "chart", "kind": "column"|"bar"|"line", "kicker", "headline", "unit", "data": [{ "label", "value" }], "highlight": "<label of the one point that matters>", "source" }`
+    `column` (upright bars) for a few values with short labels (max 9
+    characters), `bar` (lying bars) when labels are longer (max 18), `line`
+    only for the same thing over time. Bars start at zero, so no chart when
+    the values differ by a few percent: it would look flat. `value` is a
+    number. The `headline` (max 70) is the thesis the chart proves, not a
+    description of its axes.
   - `quote`: a short verbatim quote from a named person or institution.
     `{ "type": "quote", "kicker", "quote", "person", "role", "source" }`
     Only words that appear verbatim in `primary_text` or `article_text` as a
     quotation. Max 200 characters. Never a paraphrase in quote marks.
   - `comparison`: before and after, or two sides.
-    `{ "type": "comparison", "kicker", "headline", "left": { "label", "value", "note" }, "right": { … }, "highlight": "left"|"right", "source" }`
-    `value` max 8 characters; `note` max 70.
+    `{ "type": "comparison", "kicker", "headline", "left": { "label", "value", "points": ["…"] }, "right": { … }, "highlight": "left"|"right", "source" }`
+    `value` max 8 characters; up to 3 `points` per side, max 44 characters
+    each; `highlight` is the side that is new or that matters.
   - `{ "type": "none" }` when no figure, quote or contrast carries the post. A
     forced visual is worse than none.
 
-  In all of them: `kicker` is the topic in 2-4 words ("Stablecoins · MiCA"),
-  max 32 characters; `source` is the original body and date ("EBA, data as of
+  In all of them: `kicker` is the topic in 1-3 words ("Stablecoins"), max 28
+  characters; optional `tag` is the date of the data or a second topic word
+  ("30 Sep 2026", "MiCA"), max 16; `source` is the original body and date ("EBA, data as of
   30 Sep 2026"), max 40 characters, never the news site if a primary source
   exists.
 - `why_now`: one sentence on why this matters this week

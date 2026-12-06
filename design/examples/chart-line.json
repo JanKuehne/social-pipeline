@@ -1,7 +1,7 @@
 {
   "type": "chart",
   "kind": "line",
-  "kicker": "Stablecoins · Global",
+  "kicker": "Stablecoins",
   "headline": "Stablecoin market cap, in billion dollars",
   "unit": "",
   "data": [
@@ -15,5 +15,6 @@
     }
   ],
   "highlight": "Sep 2026",
-  "source": "EBA estimate, 1 Dec 2026"
+  "source": "EBA estimate, 1 Dec 2026",
+  "tag": "Global"
 }

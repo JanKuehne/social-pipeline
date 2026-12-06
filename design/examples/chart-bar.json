@@ -1,8 +1,8 @@
 {
   "type": "chart",
   "kind": "bar",
-  "kicker": "Stablecoins · MiCA",
-  "headline": "Share of the MiCA stablecoin market the EBA can observe",
+  "kicker": "Stablecoins",
+  "headline": "One token holds the market the EBA can observe",
   "unit": "%",
   "data": [
     {
@@ -22,6 +22,7 @@
       "value": 0.26
     }
   ],
-  "highlight": "EURC",
-  "source": "EBA, data as of 30 Sep 2026"
+  "highlight": "USDC",
+  "source": "EBA, data as of 30 Sep 2026",
+  "tag": "EU · MiCA"
 }

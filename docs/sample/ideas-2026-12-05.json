@@ -40,21 +40,22 @@
       "first_comment": "Source: EBA report on e-money tokens under MiCA (1 Dec 2026), summarised by crypto.news, https://crypto.news/usdc-eu-mica-stablecoin-market-eba/",
       "visual": {
         "type": "chart",
-        "kind": "bar",
-        "kicker": "Stablecoins · MiCA",
-        "headline": "Stablecoins live under MiCA, by currency",
+        "kind": "column",
+        "kicker": "Stablecoins",
+        "tag": "EU · MiCA",
+        "headline": "More euro tokens than dollar tokens under MiCA.",
         "unit": "",
         "data": [
           {
-            "label": "Euro",
+            "label": "EUR",
             "value": 24
           },
           {
-            "label": "US dollar",
+            "label": "USD",
             "value": 13
           }
         ],
-        "highlight": "Euro",
+        "highlight": "EUR",
         "source": "EBA, data as of 30 Sep 2026"
       },
       "sensitivity": null,
@@ -97,20 +98,25 @@
       "first_comment": "Source: ECB Financial Stability Review (18 Nov 2026), analysis at OneSafe, https://www.onesafe.io/blog/ecb-mica-stablecoin-reserve-rule-30-percent-deposits-liquidity-floors",
       "visual": {
         "type": "comparison",
-        "kicker": "Stablecoin reserves · MiCA",
+        "kicker": "Stablecoin reserves",
+        "tag": "MiCA",
         "headline": "Share of a stablecoin's reserve that must sit in bank deposits",
         "left": {
           "label": "Standard token",
           "value": "30%",
-          "note": "minimum under MiCA today"
+          "points": [
+            "minimum under MiCA today"
+          ]
         },
         "right": {
           "label": "Significant token",
           "value": "60%",
-          "note": "the rule the ECB would replace"
+          "points": [
+            "the rule the ECB would replace"
+          ]
         },
         "highlight": "right",
-        "source": "ECB Financial Stability Review, Nov 2026"
+        "source": "ECB Fin. Stability Review, Nov 2026"
       },
       "sensitivity": null,
       "why_now": "The ECB's position has been on the table for two weeks and the MiCA review debate is starting."

@@ -1,0 +1,28 @@
+{
+  "type": "chart",
+  "kind": "column",
+  "kicker": "Stablecoins",
+  "tag": "EU · MiCA",
+  "headline": "More euro tokens than dollar tokens. Almost no euro volume.",
+  "unit": "",
+  "data": [
+    {
+      "label": "EUR",
+      "value": 24
+    },
+    {
+      "label": "USD",
+      "value": 13
+    },
+    {
+      "label": "GBP",
+      "value": 3
+    },
+    {
+      "label": "Other",
+      "value": 5
+    }
+  ],
+  "highlight": "EUR",
+  "source": "EBA, data as of 30 Sep 2026"
+}
