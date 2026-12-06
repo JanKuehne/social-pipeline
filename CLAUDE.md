@@ -1,6 +1,6 @@
 # social-pipeline
 
-Daily news → 3 ranked LinkedIn post ideas with German drafts for Jan. Brief:
+Daily news → 3 ranked LinkedIn post ideas with English drafts for Jan. Brief:
 `docs/brief.md`. **Never posts anything.** Jan reviews and posts by hand.
 
 ## Hard rules
@@ -12,7 +12,9 @@ Daily news → 3 ranked LinkedIn post ideas with German drafts for Jan. Brief:
 - Personal brand, not AMINA: no AMINA branding, AMINA news only by exception.
 - Drafts never contain links (link goes in the first comment). No invented
   facts or figures: only what the candidates say.
-- Tone rules live in `config/style.md`. Jan's corrections are appended there,
+- **Posts are in English** (Jan's decision 5 Dec 2026; the brief's "auf Deutsch" is superseded).
+- Tone rules live in `config/style.md`, built from Jan's own posts in
+  `config/style-samples/posts.md`. Jan's corrections are appended there,
   never overwritten.
 
 ## Flow
@@ -41,7 +43,8 @@ actor, entities, kept, language`.
 |---|---|
 | `inbox/<source>/` | Slot for other feeds (YouTube via Hermes, podcasts, X bookmarks): drop daily JSONL, see inbox/README.md |
 | `config/pillars.json` | Content pillars, keywords, boosts, drop-list, Serper topic queries |
-| `config/style.md` | Jan's tone profile (v0 until built from his own posts) |
+| `config/style.md` | Jan's tone profile v1 |
+| `config/style-samples/posts.md` | Jan's own posts, transcribed, with impressions |
 | `prompts/` | The two Claude steps |
 | `lib/items.mjs` | Item shape, dedupe, heuristic score, sources |
 | `lib/local-model.mjs` | LiteLLM scoring, null on failure (heuristic takes over) |

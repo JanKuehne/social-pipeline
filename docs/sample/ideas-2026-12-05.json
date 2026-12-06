@@ -3,7 +3,7 @@
   "ideas": [
     {
       "rank": 1,
-      "title": "Euro-Stablecoins: Angebot ist nicht das Problem",
+      "title": "Euro stablecoins: supply isn't the problem",
       "pillar": "1",
       "news_title": "USDC holds 95% of the EU's tracked MiCA stablecoin market",
       "source_urls": [
@@ -12,65 +12,65 @@
         "https://wisevoter.com/world/2026/12/02/eu-mica-stablecoins-little-market-activity"
       ],
       "angles": [
-        "Was sagt die Schlagzeile nicht? Es gibt fast doppelt so viele Euro- wie Dollar-Token. Es fehlt nicht an Emittenten, sondern an Nutzung.",
-        "Was heißt das für deutsche Banken? Wer jetzt einen eigenen Euro-Token plant, startet im Feld mit 24 Konkurrenten und 1 % Marktanteil.",
-        "Warum überbewertet? 95 % für USDC misst nur, was die EBA überhaupt sehen kann: Marktwerte für 16 von 45 Token."
+        "What does the headline not say? There are almost twice as many euro tokens as dollar tokens. Europe is not short of issuers, it is short of usage.",
+        "What does this mean for European banks? A bank planning its own euro token joins a field of 24 that together hold about 1% of the market.",
+        "Why is this overrated? The 95% only measures what the EBA can see: market values for 16 of 45 tokens."
       ],
       "recommended_angle": 0,
-      "question_for_jan": "Wenn Banken mit dir über Stablecoins sprechen: wollen sie selbst emittieren, oder wollen sie ihren Kunden Zugang zu bestehenden Token geben?",
-      "draft": "Europa hat kein Euro-Stablecoin-Angebotsproblem. Es hat ein Nachfrageproblem.\n\nDie EBA hat diese Woche gezählt: 45 Stablecoins unter MiCA, davon 24 in Euro und 13 in Dollar. Beim Marktwert sieht es umgekehrt aus. USDC hält rund 95 % dessen, was die EBA messen kann. Euro-Token zusammen: etwa 1 %.\n\nVier Banken emittieren bereits eigene Token. Ein Konsortium aus 37 Banken hat im Oktober seine E-Geld-Lizenz bekommen. Noch ein Token mehr ändert an der Verteilung wenig.\n\n[JAN: Was du in Gesprächen hörst, z. B. „Die meisten Häuser, mit denen ich spreche, fragen nicht nach eigener Emission, sondern danach, wie ihre Firmenkunden EURC oder USDC sauber halten und abwickeln können.“]\n\nDie eigentliche Frage für Banken ist deshalb nicht „Brauchen wir einen eigenen Token?“, sondern „Wo wird der Token benutzt, und sind wir dort dabei?“ Zahlungsverkehr, Treasury, Settlement von tokenisierten Assets. Wer da die Infrastruktur stellt, verdient, egal wessen Token durchläuft.\n\nWie seht ihr das: Emission oder Distribution?",
-      "first_comment": "Quelle: EBA-Bericht zu E-Geld-Token unter MiCA (1.12.2026), zusammengefasst bei crypto.news, https://crypto.news/usdc-eu-mica-stablecoin-market-eba/",
+      "question_for_jan": "When banks talk to you about stablecoins: do they want to issue their own, or do they want to give their clients access to the ones that already exist?",
+      "draft": "24 euro stablecoins. About 1% of the market.\n\nThe EBA counted this week: 45 stablecoins are live under MiCA, 24 of them in euro and 13 in dollar. By value it is the other way round. USDC holds roughly 95% of what the EBA can measure.\n\nThe headline says dollar dominance. The more interesting number is 24. Europe doesn't have a supply problem. Four banks already issue their own token, and a consortium of 37 banks got its e-money licence in October. One more token will not move the split.\n\n[JAN: what you hear in conversations, e.g. \"Most banks I talk to aren't asking how to issue. They're asking how their corporate clients can hold and settle the tokens that already exist.\"]\n\nSo the question for a bank is less \"do we need our own token?\" and more \"where does the token get used, and are we in that flow?\" Payments, treasury, settlement of tokenized assets. Whoever runs that infrastructure earns on every token that passes through - whoever issued it.\n\nIssuance makes the press release. Distribution makes the business.",
+      "first_comment": "Source: EBA report on e-money tokens under MiCA (1 Dec 2026), summarised by crypto.news, https://crypto.news/usdc-eu-mica-stablecoin-market-eba/",
       "visual": {
         "type": "chart",
-        "text": "Balken: Anzahl Token (24 EUR / 13 USD / 8 andere) neben Anteil am beobachtbaren Marktwert (USDC 95 %, Euro-Token ~1 %). Quelle: EBA, Daten 30.9.2026"
+        "text": "Two bars side by side: number of tokens (24 EUR / 13 USD / 8 other) vs share of observable market value (USDC 95%, euro tokens ~1%). Source: EBA, data as of 30 Sep 2026"
       },
-      "why_now": "EBA-Bericht vom 1. Dezember, erste offizielle Bestandsaufnahme nach dem ersten Jahr mit voller MiCA-Anwendung."
+      "why_now": "EBA report of 1 December, the first official stock-take of stablecoins under MiCA."
     },
     {
       "rank": 2,
-      "title": "Stablecoin-Reserven sind Einlagengeschäft",
+      "title": "Stablecoin reserves are a deposit business",
       "pillar": "1",
       "news_title": "ECB Wants MiCA's 30% Bank-Deposit Rule for Stablecoins Cut",
       "source_urls": [
         "https://onesafe.io/blog/ecb-mica-stablecoin-reserve-rule-30-percent-deposits-liquidity-floors"
       ],
       "angles": [
-        "Was heißt das für deutsche Banken? Heute müssen 30 bis 60 % der Reserven als Bankeinlage liegen. Das ist Einlagengeschäft, das die EZB den Banken wieder nehmen will.",
-        "Was sagt die Schlagzeile nicht? Die EZB argumentiert mit Ansteckung: Ein Run auf einen Token wird sonst zum Einlagenabzug bei einer Bank.",
-        "Warum überbewertet? Es ist eine Einschätzung im Finanzstabilitätsbericht, kein Gesetz. Für eine Änderung braucht es eine MiCA-Novelle, der Kommissionsbericht kommt erst bis Juni 2027."
+        "What does this mean for European banks? Today 30 to 60% of reserves must sit in bank deposits. That is deposit business the ECB wants to take away again.",
+        "What does the headline not say? The ECB's argument is contagion: a run on a token otherwise becomes a deposit outflow at a bank.",
+        "Why is this overrated? It is a view in the Financial Stability Review, not law. It needs a MiCA amendment, and the Commission's report is only due by June 2027."
       ],
       "recommended_angle": 0,
-      "question_for_jan": "Siehst du Banken, die Stablecoin-Emittenten aktiv als Einlagenkunden suchen, oder ist das Thema bei den Häusern noch gar nicht angekommen?",
-      "draft": "Stablecoins sind für Banken nicht nur Konkurrenz. Unter MiCA sind sie auch Einlagenkunden. Genau das will die EZB jetzt ändern.\n\nHeute müssen Emittenten mindestens 30 % ihrer Reserven als Bankeinlage halten, bei signifikanten Token 60 %. Die EZB schlägt in ihrem Finanzstabilitätsbericht vor, diese Pflicht durch Liquiditätsvorgaben zu ersetzen. Ihr Argument: Ein Run auf einen Token würde sonst direkt zum Einlagenabzug bei einer Bank.\n\nDas ist nachvollziehbar. Es heißt aber auch: Ein Geschäftsfeld, das gerade erst entsteht, könnte wieder schrumpfen, bevor die meisten Häuser es überhaupt bemerkt haben.\n\n[JAN: Deine Beobachtung, z. B. „In meinen Gesprächen taucht Stablecoin-Reserve-Banking bisher kaum auf, obwohl es das naheliegendste Geschäft ist.“]\n\nKurzfristig ändert sich nichts. Es braucht eine MiCA-Änderung, und der Bericht der Kommission ist erst bis Juni 2027 fällig. Wer das Geschäft will, hat also ein Zeitfenster, aber kein unbegrenztes.\n\nGehört Reserve-Banking für Emittenten bei euch schon in die Strategie?",
-      "first_comment": "Quelle: EZB Financial Stability Review (18.11.2026), Einordnung bei OneSafe, https://www.onesafe.io/blog/ecb-mica-stablecoin-reserve-rule-30-percent-deposits-liquidity-floors",
+      "question_for_jan": "Do you see banks actively courting stablecoin issuers as deposit clients, or has that business not reached their agenda yet?",
+      "draft": "Banks tend to file stablecoins under \"competition\". Under MiCA they are also something else: depositors.\n\nAn issuer has to keep at least 30% of its reserves in bank deposits, 60% if the token is classed as significant. That is a new group of large, regulated deposit clients, created by law.\n\nThe ECB now wants to change exactly that. Its Financial Stability Review suggests replacing the deposit minimum with liquidity requirements. The reasoning: a run on a token should not turn into a deposit outflow at a bank.\n\nFair point. It also means a business line could shrink before most banks have noticed it exists.\n\n[JAN: your observation, e.g. \"In my conversations, reserve banking for issuers almost never comes up - although it's the most bank-like business in the whole stablecoin stack.\"]\n\nNothing changes soon. It takes a MiCA amendment, and the Commission's report is only due by June 2027.\n\nA window, then. Not an open-ended one.",
+      "first_comment": "Source: ECB Financial Stability Review (18 Nov 2026), analysis at OneSafe, https://www.onesafe.io/blog/ecb-mica-stablecoin-reserve-rule-30-percent-deposits-liquidity-floors",
       "visual": {
-        "type": "textkarte",
-        "text": "Stablecoin-Reserven: 30–60 % Pflicht-Einlage. Die EZB will sie streichen."
+        "type": "text_card",
+        "text": "Stablecoin issuers must hold 30-60% in bank deposits. The ECB wants that gone."
       },
-      "why_now": "Die EZB-Position liegt seit zwei Wochen auf dem Tisch, und die Debatte um die MiCA-Überprüfung beginnt jetzt."
+      "why_now": "The ECB's position has been on the table for two weeks and the MiCA review debate is starting."
     },
     {
       "rank": 3,
-      "title": "MiCA wird ernst: wohin mit den Kunden?",
+      "title": "MiCA gets teeth: check your partner's licence",
       "pillar": "2",
       "news_title": "ESMA Urges Unauthorised Crypto Firms to Wind Down EU Activity",
       "source_urls": [
         "https://wisevoter.com/world/2026/12/03/esma-unauthorised-crypto-firms-wind-down-eu"
       ],
       "angles": [
-        "Was heißt das für deutsche Banken? Kunden von Anbietern ohne Lizenz brauchen ein neues Zuhause. Banken mit Krypto-Angebot sind die naheliegende Adresse.",
-        "Was sagt die Schlagzeile nicht? MiCA verbietet, Custody an Firmen ohne CASP-Lizenz auszulagern. Das trifft auch White-Label-Modelle von Banken.",
-        "Warum überbewertet? Die ESMA kann nur auffordern. Durchsetzen müssen es die nationalen Aufseher, und die sind unterschiedlich schnell."
+        "What does this mean for European banks? Clients of unlicensed providers need a new home. Banks with a crypto offering are the obvious address.",
+        "What does the headline not say? MiCA bars outsourcing custody to firms without a CASP licence. That reaches into banks' own partner and white-label setups.",
+        "Why is this overrated? ESMA can only urge. Enforcement sits with national supervisors, and they move at different speeds."
       ],
       "recommended_angle": 1,
-      "question_for_jan": "Prüfen die Banken, mit denen du sprichst, schon, ob ihr Krypto-Partner selbst eine CASP-Lizenz hat, oder setzen sie das einfach voraus?",
-      "draft": "Fünf Monate nach Ende der Übergangsfrist zieht die ESMA die Linie: Krypto-Anbieter ohne MiCA-Lizenz sollen ihr EU-Geschäft geordnet abwickeln. Keine Neukunden, kein Marketing, nur noch Verkauf, Übertrag und Schließen von Positionen.\n\nDie Schlagzeile klingt nach einem Problem der Anbieter. Für Banken steckt der wichtigere Satz weiter hinten: Unter MiCA darf Custody nicht an Firmen ohne CASP-Lizenz ausgelagert werden.\n\nWer als Bank Krypto über einen Partner anbietet, sollte also nicht nur fragen „Funktioniert die Technik?“, sondern „Hat der Partner für genau diese Leistung eine eigene Lizenz?“\n\n[JAN: Deine Erfahrung, z. B. „In Due-Diligence-Runden sehe ich oft, dass die Lizenz des Partners vorausgesetzt statt geprüft wird.“]\n\nFür Häuser mit sauberem Setup ist das eher Rückenwind: Kunden, deren Anbieter jetzt abwickeln muss, brauchen eine regulierte Adresse.\n\nWelche Frage stellt ihr eurem Krypto-Partner als erste?",
-      "first_comment": "Quelle: ESMA-Statement zu nicht zugelassenen CASPs, Zusammenfassung bei Wisevoter, https://wisevoter.com/world/2026/12/03/esma-unauthorised-crypto-firms-wind-down-eu",
+      "question_for_jan": "Do the banks you talk to actually check whether their crypto partner holds its own CASP licence for the service they buy, or do they take it as given?",
+      "draft": "Five months after the MiCA transition ended, ESMA has drawn the line: crypto providers without a licence should wind down their EU business. No new clients, no marketing. Sell, transfer, close.\n\nThe headline says exchanges. The sentence that matters for banks comes further down: under MiCA, custody may not be outsourced to a firm that isn't itself an authorised CASP.\n\nSo for a bank offering crypto through a partner, the first question isn't \"does the tech work?\" It is \"does our partner hold its own licence for exactly this service?\"\n\n[JAN: your experience, e.g. \"In due diligence I still see the partner's licence being assumed more often than checked.\"]\n\nFor banks with a clean setup this is a tailwind. Clients whose provider is now winding down need a regulated address.\n\nSupervisors have stopped asking who intends to comply. They're asking who already does.",
+      "first_comment": "Source: ESMA statement on unauthorised CASPs, summary at Wisevoter, https://wisevoter.com/world/2026/12/03/esma-unauthorised-crypto-firms-wind-down-eu",
       "visual": {
-        "type": "textkarte",
-        "text": "Custody nur bei lizenzierten CASPs. Das gilt auch für den Partner der Bank."
+        "type": "text_card",
+        "text": "Custody only with licensed CASPs. That includes your partner."
       },
-      "why_now": "ESMA-Statement vom 3. Dezember, erster klarer Schritt in die Durchsetzungsphase."
+      "why_now": "ESMA statement of 3 December, the first clear step into the enforcement phase."
     }
   ]
 }

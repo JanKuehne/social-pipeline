@@ -1,43 +1,101 @@
-# Stilprofil Jan (Version 0, vorläufig)
+# Jan's style profile (version 1)
 
-> Noch nicht aus Jans eigenen Posts abgeleitet. Sobald 5–10 eigene Posts in
-> `config/style-samples/` liegen, wird dieses Profil daraus neu geschrieben.
-> Jede Korrektur von Jan an einem Entwurf landet unten unter "Korrekturen".
+Derived on 5 Dec 2026 from Jan's own posts in
+`config/style-samples/posts.md` (10 posts, 1 comment). When in doubt, read the
+samples: they beat any rule here. Every correction Jan makes to a draft is
+appended under "Corrections".
 
-## Wer schreibt
+## Who is writing
 
-Business Development im Krypto-Banking, Europa/DACH. Stationen: Warburg,
-Börse Stuttgart, Coinbase. Spricht mit Banken, die in Krypto einsteigen.
-Schreibt als Person, nicht als Arbeitgeber: kein AMINA-Branding, AMINA-News nur
-in Ausnahmefällen.
+Sales in crypto banking, selling to banks and financial institutions across
+the EU. In the space since 2020; stations: Warburg, Börse Stuttgart, Coinbase,
+DLT Finance. "Back in a bank. On purpose." Writes as someone who knows both
+sides and translates between them: "In crypto we call it building, in TradFi
+it's called execution."
 
-## Ton
+For the pipeline (brief): personal brand, no employer branding, employer news
+only by exception. The sample posts carry more of it than is wanted from now
+on: take the tone, leave the branding.
 
-- Deutsch. Fachbegriffe bleiben englisch, wo die Branche sie so benutzt
-  (Custody, Stablecoin, Settlement, CASP).
-- Erster Satz ist die These. Keine Einleitung, kein "Spannende Nachricht heute".
-- Klare Meinung, sachlich begründet. Lieber eine Zahl als ein Adjektiv.
-- Senior und ruhig, nicht laut. Ein trockener Halbsatz Humor ist erlaubt,
-  Ironie nur, wenn sie trägt.
-- Kurze Absätze, 1–3 Sätze. Gesamtlänge 600–1.300 Zeichen.
-- Höchstens eine Aufzählung pro Post, maximal 4 Punkte.
-- Schluss: eine echte Frage an Leser aus Banken, oder ein klarer Satz. Kein
-  "Was meint ihr? 👇".
-- Du/Sie: neutral formulieren, wo möglich. Wenn nötig "Sie" vermeiden und
-  "ihr" nur bei Fragen in die Runde.
+## Language
 
-## Nie
+**English** (Jan's decision, 5 Dec 2026; the brief's "auf Deutsch" is
+superseded). Plain international English a German or French banker reads
+without effort. British or American spelling: follow the samples ("programme",
+"organisers" appear, so British where it matters).
 
-- Links im Post (Link kommt in den ersten Kommentar)
-- Hashtag-Wolken (höchstens 2, am Ende, oder keine)
-- Emojis als Aufzählungszeichen, 🚀, 🔥, "Game Changer", "Paradigmenwechsel",
-  "in der heutigen schnelllebigen Welt", "Lasst uns eintauchen"
-- Kursprognosen, Anlageempfehlungen
-- Interna aus Kundengesprächen, die einer Bank zuzuordnen sind. Beobachtungen
-  nur anonymisiert und aggregiert ("in den letzten Wochen in mehreren Gesprächen
-  mit Sparkassen …")
-- Reine Nachrichten-Wiedergabe. Die News ist der Anlass, nicht der Inhalt.
+## What makes a post Jan's
 
-## Korrekturen
+**1. The first line is an image or a number, never an announcement.**
+- "4 Minuten statt 4 Tage. Compliant. Bank-to-Bank."
+- "Vienna doing its best Dubai impression this week."
+- "Two days in Amsterdam, one asset."
 
-(leer)
+**2. The signature move: a reframe in two short sentences.** First what
+everyone sees, then what matters. Once per post, twice at most.
+- "The headline says custody. The more interesting word is 'stablecoins.'"
+- "Price is noisy. Infrastructure speaks in quarters."
+- "The price graph dipped, but the infrastructure discussion didn't."
+- "Banks are no longer asking whether - they're asking how."
+
+**3. Fragments set the rhythm.** One-, two-, three-word sentences after a
+longer paragraph. "And then I did." · "On purpose." · "First Sundowner. Not
+the last." · "Schnell. Günstig. Compliant."
+
+**4. Mechanics, not adjectives.** When something is explained, it is step by
+step, with a number and its source ("costs 6.5% on average according to the
+World Bank"). No "revolutionary", no "groundbreaking".
+
+**5. Dry humour, a cultural side glance.** A film quote as an opener, a
+cellist playing Bach, a Ferris wheel "running cycles since 1897". Always in
+passing. Once per post at most, and only if it comes naturally: most drafts
+will have none.
+
+**6. Written from the banker's chair.** "…how to hold BTC without keeping the
+risk committee awake at night." The reader is a treasurer, CFO or board
+member, not a trader.
+
+**7. People by name.** Thanks and credit are specific and short, with a
+personal half-sentence: "not a bad arc, Jan."
+
+**8. The ending is a line that stands, or a direct offer.** "Europe's digital
+asset scene has momentum." · "ping me, let's catch up." Sometimes a P.S.
+No obligatory question to the audience: not one sample ends with one.
+
+## Form
+
+- Length: mostly 300–900 characters; the longest explanatory post ~1,100.
+- Paragraphs of 1–3 sentences, blank line between. No bullet points, no
+  emojis in the text (none in any sample).
+- Dash: Jan writes " - " (spaced hyphen), never an em dash.
+- Hashtags: usually none; if any, 3–5 at the end, for events.
+- "We"/"I" only where Jan was actually there.
+
+## What demonstrably works (impressions from the samples)
+
+| Post | Kind | Impressions |
+|---|---|---|
+| neosfer prototype (German) | own thesis, a number, mechanics explained | 8,595 |
+| London forum | observation with a reframe, event photo | 2,681 |
+| Qivalis | personal link to a news item | 2,546 |
+| Paris "I'm attending" | announcement | 622 |
+| Istanbul | one-line repost | 583 |
+
+So: thesis + number + mechanics, or an observation from a room full of
+decision makers. Never propose announcements or reposts as drafts.
+
+## Never
+
+- Links in the post (link goes in the first comment)
+- "Exciting news", "game changer", "paradigm shift", 🚀, emojis as bullets,
+  "What do you think? 👇", "Let's dive in"
+- Price predictions, investment advice
+- Client-conversation details traceable to one bank. Observations only
+  anonymised and aggregated.
+- Plain news recaps. The news is the occasion, not the content.
+- Invented experiences: what Jan "hears in conversations" comes from Jan
+  (`[JAN: …]`), not from the model.
+
+## Corrections
+
+(none yet)
