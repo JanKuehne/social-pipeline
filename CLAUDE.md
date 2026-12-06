@@ -26,18 +26,47 @@ Daily news → 3 ranked LinkedIn post ideas with English drafts for Jan. Brief:
                                  → skip stories used in last 14 days
                                  → score: local-worker 70% + heuristic 30%
                                  → state/candidates/<date>.json (top 12)
+                                 → read the article + primary source of the top 5
          2 claude -p prompts/ideas.md → state/ideas/<date>.json (one file; each
-                                 idea lists its facts with verbatim quotes)
+                                 idea lists its facts with verbatim quotes and
+                                 a visual spec). Stopped after 15 min.
          3 scripts/deliver.mjs   validate + grounding check → render
-                                 drafts/<date>.md → ubervault copy → Telegram
+                                 drafts/<date>.md and drafts/<date>-<rank>.png
+                                 → ubervault copy → Telegram (text + image)
 later  npm run finalize -- <date> <rank> "<Jan's answer>"
          claude -p prompts/finalize.md → drafts/<date>-<rank>-final.md
+after posting  pbpaste | npm run published -- <date> <rank>
+         → config/style-samples/published.md (the voice follows Jan's edits)
 ```
 
 The digest JSONL is the same file the prospecting app (mica-entities-dashboard,
 `scripts/import-news-digest.mjs`) imports, so both see the same news. Fields:
 `link, title, summary, one_line, why_it_matters, source, published, topic,
 actor, entities, kept, language`.
+
+## Visuals
+
+`docs/visual-brief.md` is Jan's brief; `design/tokens.json` holds its values,
+evolved with Jan's Claude Design drafts (square mark top left, darker grey
+`#5F5A53` for small text, upright bars, comparison rows). Where draft and brief
+disagree, the brief wins: nothing under 28px, no hairlines.
+Four templates in `lib/visuals.mjs` (big_number, chart, quote, comparison),
+1080 × 1350, rendered to PNG by a headless Chrome (`lib/chrome.mjs`, no npm
+dependency; fonts are inlined from `design/fonts/`). Rules the code enforces
+and tests check: exactly one accent-coloured content element per visual (the square top left
+is the fixed mark, `tokens.mark`: accent, ink or none), no text under
+28px, no rule under 3px, source and signature in a fixed footer. No gradients,
+3D, stock photos or emoji, ever. Claude fills data only; layout and colour are
+not its call. Try one by hand:
+`npm run visuals -- --spec design/examples/big-number.json --out /tmp --html`.
+
+The exact accent hex (Mercedes C111 "Weissherbst") is an approximation Jan
+still wants to verify: change it in `design/tokens.json` only.
+
+**X is Day 2** (`docs/x-brief-day2.md`): not built. When it comes, an idea
+gains an `x_take` field (1-2 sentences) and the templates get a 16:9 or 1:1
+canvas via the tokens; nothing in the idea shape or the validators rejects
+extra fields.
 
 ## Where things are
 
@@ -51,12 +80,16 @@ actor, entities, kept, language`.
 | `lib/items.mjs` | Item shape, dedupe, heuristic score, sources |
 | `lib/local-model.mjs` | LiteLLM scoring, null on failure (heuristic takes over) |
 | `lib/ideas.mjs` | Validation of Claude's output, Telegram and markdown rendering |
-| `lib/grounding.mjs` | Checks every source URL, quote and figure of an idea against the candidates |
+| `lib/grounding.mjs` | Checks every source URL, quote and figure (draft and visual) of an idea against the candidates |
+| `lib/article.mjs` | Reads the article and its primary source for the top candidates |
+| `lib/visuals.mjs`, `lib/chrome.mjs`, `design/` | Visual templates, PNG rendering, tokens, fonts, examples |
+| `scripts/run-claude.mjs` | `claude -p` with a deadline (exit 124 on timeout) |
+| `scripts/published.mjs` | Records what Jan actually posted as a new voice sample |
 | `state/`, `drafts/` | Daily output, gitignored |
 | `docs/sample/` | One real run (5 Dec 2026) for reference |
 
 ## Dev
 
 `npm test` (node:test, no deps). Dry run without any key:
-`node scripts/collect.mjs --digest-dir test/fixtures/items --date 2026-12-05 --no-search --no-model`
+`node scripts/collect.mjs --digest-dir test/fixtures/items --date 2026-12-05 --no-search --no-model --no-fetch`
 then `node scripts/deliver.mjs --date 2026-12-05 --dry-run`.

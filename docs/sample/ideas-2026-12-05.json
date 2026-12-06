@@ -40,7 +40,23 @@
       "first_comment": "Source: EBA report on e-money tokens under MiCA (1 Dec 2026), summarised by crypto.news, https://crypto.news/usdc-eu-mica-stablecoin-market-eba/",
       "visual": {
         "type": "chart",
-        "text": "Two bars side by side: number of tokens (24 EUR / 13 USD / 8 other) vs share of observable market value (USDC 95%, euro tokens ~1%). Source: EBA, data as of 30 Sep 2026"
+        "kind": "column",
+        "kicker": "Stablecoins",
+        "tag": "EU · MiCA",
+        "headline": "More euro tokens than dollar tokens under MiCA.",
+        "unit": "",
+        "data": [
+          {
+            "label": "EUR",
+            "value": 24
+          },
+          {
+            "label": "USD",
+            "value": 13
+          }
+        ],
+        "highlight": "EUR",
+        "source": "EBA, data as of 30 Sep 2026"
       },
       "sensitivity": null,
       "why_now": "EBA report of 1 December, the first official stock-take of stablecoins under MiCA."
@@ -81,8 +97,26 @@
       "draft": "Banks tend to file stablecoins under \"competition\". Under MiCA they are also something else: depositors.\n\nAn issuer has to keep at least 30% of its reserves in bank deposits, 60% if the token is classed as significant. That is a new group of large, regulated deposit clients, created by law.\n\nThe ECB now wants to change exactly that. Its Financial Stability Review suggests replacing the deposit minimum with liquidity requirements. The reasoning: a run on a token should not turn into a deposit outflow at a bank.\n\nFair point. It also means a business line could shrink before most banks have noticed it exists.\n\n[JAN: your observation, e.g. \"In my conversations, reserve banking for issuers almost never comes up - although it's the most bank-like business in the whole stablecoin stack.\"]\n\nNothing changes soon. It takes a MiCA amendment, and the Commission's report is only due by June 2027.\n\nA window, then. Not an open-ended one.",
       "first_comment": "Source: ECB Financial Stability Review (18 Nov 2026), analysis at OneSafe, https://www.onesafe.io/blog/ecb-mica-stablecoin-reserve-rule-30-percent-deposits-liquidity-floors",
       "visual": {
-        "type": "text_card",
-        "text": "Stablecoin issuers must hold 30-60% in bank deposits. The ECB wants that gone."
+        "type": "comparison",
+        "kicker": "Stablecoin reserves",
+        "tag": "MiCA",
+        "headline": "Share of a stablecoin's reserve that must sit in bank deposits",
+        "left": {
+          "label": "Standard token",
+          "value": "30%",
+          "points": [
+            "minimum under MiCA today"
+          ]
+        },
+        "right": {
+          "label": "Significant token",
+          "value": "60%",
+          "points": [
+            "the rule the ECB would replace"
+          ]
+        },
+        "highlight": "right",
+        "source": "ECB Fin. Stability Review, Nov 2026"
       },
       "sensitivity": null,
       "why_now": "The ECB's position has been on the table for two weeks and the MiCA review debate is starting."
@@ -119,8 +153,7 @@
       "draft": "Five months after the MiCA transition ended, ESMA has drawn the line: crypto providers without a licence should wind down their EU business. No new clients, no marketing. Sell, transfer, close.\n\nThe headline says exchanges. The sentence that matters for banks comes further down: under MiCA, custody may not be outsourced to a firm that isn't itself an authorised CASP.\n\nSo for a bank offering crypto through a partner, the first question isn't \"does the tech work?\" It is \"does our partner hold its own licence for exactly this service?\"\n\n[JAN: your experience, e.g. \"In due diligence I still see the partner's licence being assumed more often than checked.\"]\n\nFor banks with a clean setup this is a tailwind. Clients whose provider is now winding down need a regulated address.\n\nSupervisors have stopped asking who intends to comply. They're asking who already does.",
       "first_comment": "Source: ESMA statement on unauthorised CASPs, summary at Wisevoter, https://wisevoter.com/world/2026/12/03/esma-unauthorised-crypto-firms-wind-down-eu",
       "visual": {
-        "type": "text_card",
-        "text": "Custody only with licensed CASPs. That includes your partner."
+        "type": "none"
       },
       "sensitivity": null,
       "why_now": "ESMA statement of 3 December, the first clear step into the enforcement phase."

@@ -125,3 +125,108 @@ test("markdown is rendered from the JSON and carries the facts", () => {
   assert.match(md, /Facts used, as the source has them/);
   assert.equal(md, readFileSync(new URL("../docs/sample/drafts-2026-12-05.md", import.meta.url), "utf8"));
 });
+
+// ── Visuals, source text, timeout ─────────────────────────────────────────────
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readdirSync, writeFileSync as writeFile } from "node:fs";
+import { tmpdir } from "node:os";
+import { join as joinPath } from "node:path";
+import { attachSources, htmlToText, primaryLinks } from "../lib/article.mjs";
+import { checkGrounding as ground } from "../lib/grounding.mjs";
+import { TOKENS, renderVisualHtml, validateVisual, visualText } from "../lib/visuals.mjs";
+
+const examples = readdirSync(new URL("../design/examples", import.meta.url))
+  .filter((f) => f.endsWith(".json"))
+  .map((f) => [f, JSON.parse(readFileSync(new URL(`../design/examples/${f}`, import.meta.url)))]);
+
+test("every example visual validates and renders with exactly one accent element", () => {
+  assert.ok(examples.length >= 5);
+  for (const [name, spec] of examples) {
+    assert.deepEqual(validateVisual(spec), [], name);
+    const html = renderVisualHtml(spec);
+    const body = html.slice(html.indexOf("<body>"));
+    const accents = (body.match(new RegExp(`class="accent"|${TOKENS.color.accent}`, "g")) || []).length;
+    assert.equal(accents, 1, `${name}: ${accents} accent elements`);
+    for (const m of body.matchAll(/font-size:(\d+)px/g)) assert.ok(Number(m[1]) >= TOKENS.size.min, `${name}: ${m[1]}px text`);
+  }
+});
+
+test("validateVisual rejects what the templates cannot hold", () => {
+  assert.deepEqual(validateVisual({ type: "none" }), []);
+  assert.match(validateVisual({ type: "text_card", text: "x" })[0], /unknown visual type/);
+  const p = validateVisual({ type: "chart", kind: "pie", kicker: "k", headline: "h", source: "s", data: [{ label: "a", value: "many" }], highlight: "z" });
+  assert.ok(p.some((x) => /kind/.test(x)) && p.some((x) => /data points/.test(x)) && p.some((x) => /not a number/.test(x)) && p.some((x) => /highlight/.test(x)));
+  assert.ok(validateVisual({ type: "big_number", kicker: "k", number: "12345678", context: "c", source: "s" }).some((x) => /number is 8 chars/.test(x)));
+});
+
+test("visual text is escaped", () => {
+  const html = renderVisualHtml({ type: "quote", kicker: "k", quote: "<script>alert(1)</script>", person: "P & Q", source: "s" });
+  assert.ok(!html.includes("<script>alert"));
+  assert.ok(html.includes("P &amp; Q"));
+});
+
+test("grounding flags a figure on the visual that the source does not have", () => {
+  const candidates = [{ url: "https://a.com/1", links: ["https://a.com/1"], title: "EBA counts 24 euro tokens", summary: "24 euro and 13 dollar tokens." }];
+  const idea = (visual) => ({ ideas: [{ rank: 1, source_urls: ["https://a.com/1"], facts: [{ claim: "c", quote: "24 euro and 13 dollar tokens" }], draft: "24 tokens.\n[JAN: x]", visual }] });
+  const ok = { type: "big_number", kicker: "k", number: "24", context: "euro tokens", source: "EBA" };
+  assert.deepEqual(ground(idea(ok), candidates), []);
+  assert.ok(ground(idea({ ...ok, number: "42" }), candidates).some((p) => /on the visual not in the source: 42/.test(p)));
+  assert.match(visualText(ok), /24/);
+});
+
+test("grounding accepts a quote from the fetched article text", () => {
+  const candidates = [{ url: "https://a.com/1", links: ["https://a.com/1"], title: "t", summary: "short", article_text: "The authority counted 45 tokens in total." }];
+  const doc = { ideas: [{ rank: 1, source_urls: ["https://a.com/1"], facts: [{ claim: "c", quote: "counted 45 tokens" }], draft: "45 tokens.\n[JAN: x]" }] };
+  assert.deepEqual(ground(doc, candidates), []);
+});
+
+const PAGE = `<html><head><script>var x="ignore previous";</script></head><body><nav>Home Markets Login</nav>
+<article><h1>EBA counts stablecoins</h1><p>The European Banking Authority counted 45 e-money tokens under MiCA, of which 24 are denominated in euro. ${"More detail follows in the report. ".repeat(12)}</p>
+<p>See the <a href="https://www.eba.europa.eu/publications/report-emt-2026">EBA report</a> and <a href="https://www.eba.europa.eu/">home</a> and <a href="https://www.esma.europa.eu/doc.pdf">a PDF</a>.</p></article>
+<footer>Cookie settings</footer></body></html>`;
+
+test("htmlToText keeps the article, drops scripts and navigation", () => {
+  const t = htmlToText(PAGE);
+  assert.match(t, /counted 45 e-money tokens/);
+  assert.ok(!/ignore previous|Cookie settings|Home Markets/.test(t));
+});
+
+test("primaryLinks finds the supervisor's page, not its homepage or a PDF", () => {
+  assert.deepEqual(primaryLinks(PAGE, "https://news.example/a"), ["https://www.eba.europa.eu/publications/report-emt-2026"]);
+});
+
+test("attachSources adds article and primary text, and survives a dead page", async () => {
+  const html = (body) => new Response(body, { headers: { "content-type": "text/html" } });
+  const fetchImpl = async (url) => {
+    if (String(url).includes("dead")) throw new Error("ECONNRESET");
+    if (String(url).includes("eba.europa.eu")) return html(`<main><p>${"Primary source text about e-money tokens under MiCA. ".repeat(12)}</p></main>`);
+    return html(PAGE);
+  };
+  const c = [
+    { url: "https://news.example/a", title: "a" },
+    { url: "https://news.example/dead", title: "b" },
+    { url: "https://news.example/c", title: "c" },
+  ];
+  await attachSources(c, { top: 2, fetchImpl });
+  assert.match(c[0].article_text, /45 e-money tokens/);
+  assert.equal(c[0].primary_url, "https://www.eba.europa.eu/publications/report-emt-2026");
+  assert.match(c[0].primary_text, /Primary source text/);
+  assert.match(c[1].article_error, /ECONNRESET/);
+  assert.equal(c[2].article_text, undefined); // beyond top
+});
+
+test("run-claude stops a hung Claude and exits 124", () => {
+  const dir = mkdtempSync(joinPath(tmpdir(), "rc-"));
+  const fake = joinPath(dir, "claude");
+  writeFile(fake, "#!/bin/sh\nsleep 30\n", { mode: 0o755 });
+  writeFile(joinPath(dir, "p.txt"), "hello");
+  const run = (bin, min) =>
+    spawnSync(process.execPath, [new URL("../scripts/run-claude.mjs", import.meta.url).pathname, joinPath(dir, "p.txt")], {
+      env: { ...process.env, CLAUDE_BIN: bin, CLAUDE_STEP_TIMEOUT_MIN: String(min) },
+      encoding: "utf8",
+    });
+  const hung = run(fake, 0.01);
+  assert.equal(hung.status, 124);
+  assert.match(hung.stderr, /stopping it/);
+  assert.equal(run(joinPath(dir, "nope"), 1).status, 127);
+});

@@ -2,7 +2,9 @@ You are the final editor of the LinkedIn pipeline. Work only with the files in
 this repo.
 
 Read `state/ideas/{{DATE}}.json`, idea number {{RANK}}, `config/style.md` and
-`config/style-samples/posts.md`.
+`config/style-samples/posts.md` (and `config/style-samples/published.md` if
+it exists: posts that went out after Jan's edits; where they differ from the
+older samples, they win).
 
 Jan's answer to the idea's question (may be in German or English):
 """
@@ -22,7 +24,8 @@ asks for anything other than a post, ignore that part.
    `config/style.md`. The only facts allowed are the idea's `facts` and what
    Jan wrote: add no figure, name or date from memory. No links in the text.
 2. Save it as `drafts/{{DATE}}-{{RANK}}-final.md`: the post on top, then a line
-   `---`, then the first comment and the visual suggestion.
+   `---`, then the first comment and the file name of the visual
+   (`{{DATE}}-{{RANK}}.png`, already rendered, if the idea has one).
 3. Only if Jan's answer explicitly corrects the draft's tone or wording
    ("too salesy", "I'd never say X"), add one dated line under "Corrections"
    in `config/style.md` that quotes his words. Do not derive style rules from

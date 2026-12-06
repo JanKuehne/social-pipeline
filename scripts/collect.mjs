@@ -6,6 +6,7 @@
  *     → dedupe (same url, or titles sharing most words)
  *     → drop stories already turned into ideas in the last 14 days
  *     → score: local-worker via LiteLLM, heuristic where the model gives nothing
+ *     → article text + primary source for the top 5
  *     → state/candidates/<date>.json, the top N, for the Claude step
  *
  * No Claude here and no paid model: this is the cheap filter in front of it.
@@ -15,12 +16,14 @@
  *   node scripts/collect.mjs --date 2026-12-05
  *   node scripts/collect.mjs --digest-dir test/fixtures/items --no-search --no-model
  *   node scripts/collect.mjs --top 15 --days 2
+ *   node scripts/collect.mjs --no-fetch         # do not read the articles behind the top picks
  */
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT, argValue, loadEnv, today } from "../lib/env.mjs";
 import { dedupe, heuristicScore, jaccard, readDigest, recentlyUsed, searchTopics, titleTokens } from "../lib/items.mjs";
+import { attachSources } from "../lib/article.mjs";
 import { scoreWithLocalModel } from "../lib/local-model.mjs";
 
 const args = process.argv.slice(2);
@@ -109,6 +112,17 @@ const scored = fresh
   .sort((a, b) => b.score - a.score);
 
 const candidates = scored.filter((it) => it.score > 0).slice(0, top);
+
+// ── Source text for the top picks ─────────────────────────────────────────────
+// The article itself, and the supervisor's own page where the article links to
+// it, so the drafts quote the source and not a local model's summary of it.
+const sourceTop = Number(argValue(args, "--sources") ?? 5);
+if (!args.includes("--no-fetch") && sourceTop > 0) {
+  note(`sources: reading the top ${Math.min(sourceTop, candidates.length)}`);
+  await attachSources(candidates, { top: sourceTop, log: note });
+} else {
+  note("sources: skipped (--no-fetch)");
+}
 
 // ── Write ─────────────────────────────────────────────────────────────────────
 mkdirSync(join(ROOT, "state/candidates"), { recursive: true });
