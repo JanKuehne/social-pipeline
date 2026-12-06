@@ -1,0 +1,17 @@
+{
+  "type": "comparison",
+  "kicker": "Stablecoin reserves · MiCA",
+  "headline": "How much of a stablecoin's reserve must sit in bank deposits",
+  "left": {
+    "label": "Today",
+    "value": "30%",
+    "note": "minimum under MiCA, 60% for significant tokens"
+  },
+  "right": {
+    "label": "ECB proposal",
+    "value": "0%",
+    "note": "replaced by liquidity requirements"
+  },
+  "highlight": "right",
+  "source": "ECB Financial Stability Review, Nov 2026"
+}

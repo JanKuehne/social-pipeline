@@ -7,3 +7,6 @@ state/ideas/
 drafts/*.md
 !drafts/README.md
 inbox/*/
+state/published.json
+drafts/*.png
+drafts/*.html
