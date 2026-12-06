@@ -11,6 +11,8 @@
     "deliver": "node scripts/deliver.mjs",
     "daily": "zsh scripts/daily.sh",
     "test": "node --test",
-    "finalize": "zsh scripts/finalize.sh"
+    "finalize": "zsh scripts/finalize.sh",
+    "visuals": "node scripts/render-visuals.mjs",
+    "published": "node scripts/published.mjs"
   }
 }

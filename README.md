@@ -32,6 +32,17 @@ launchctl load ~/Library/LaunchAgents/com.jankuehne.social-pipeline.plist
 
 Weekdays 07:05 Berlin, after the news digest (06:30).
 
+## Visuals
+
+Each idea comes with a PNG (1080 × 1350) in `drafts/` and on Telegram, drawn
+from one of four templates. Needs Google Chrome on the Studio (any Chromium
+works; set `CHROME_BIN` if it is somewhere unusual). To make one by hand,
+copy a file from `design/examples/`, change the data, then:
+
+```zsh
+npm run visuals -- --spec my-visual.json --out ~/Desktop
+```
+
 ## Finalize a post
 
 ```zsh
@@ -46,3 +57,12 @@ npm run finalize -- 2026-12-05 1 "Most banks I talk to don't want to issue. They
 | Topic search | Serper, 5 queries | ~0.5 cents |
 | Scoring | local-worker via LiteLLM | 0 |
 | Ideas + drafts | Claude Code, subscription | 0 extra |
+
+## After you posted
+
+```zsh
+pbpaste | npm run published -- 2026-12-05 1          # the text as it went out
+npm run published -- 2026-12-05 1 --impressions 3100  # a week later
+```
+
+That text becomes a voice sample, so drafts drift towards your edits.

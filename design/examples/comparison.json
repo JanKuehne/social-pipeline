@@ -1,0 +1,24 @@
+{
+  "type": "comparison",
+  "kicker": "Stablecoin reserves",
+  "tag": "MiCA",
+  "headline": "The ECB wants stablecoin reserves out of bank deposits.",
+  "left": {
+    "label": "Today",
+    "value": "30%",
+    "points": [
+      "minimum in bank deposits",
+      "60% for significant tokens"
+    ]
+  },
+  "right": {
+    "label": "ECB proposal",
+    "value": "0%",
+    "points": [
+      "liquidity rules instead",
+      "needs a MiCA amendment"
+    ]
+  },
+  "highlight": "right",
+  "source": "ECB Fin. Stability Review, Nov 2026"
+}

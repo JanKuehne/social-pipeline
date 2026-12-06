@@ -14,10 +14,15 @@ PROMPT="$(cat prompts/finalize.md)"
 PROMPT="${PROMPT//\{\{DATE\}\}/$DATE}"
 PROMPT="${PROMPT//\{\{RANK\}\}/$RANK}"
 PROMPT="${PROMPT//\{\{ANSWER\}\}/$ANSWER}"
-claude -p "$PROMPT" \
+[ -f .env.local ] && chmod 600 .env.local
+PROMPT_FILE="$(mktemp -t social-prompt)"
+print -r -- "$PROMPT" > "$PROMPT_FILE"
+node scripts/run-claude.mjs "$PROMPT_FILE" \
   ${SOCIAL_CLAUDE_MODEL:+--model "$SOCIAL_CLAUDE_MODEL"} \
   --allowedTools "Read" "Edit(drafts/**)" "Edit(config/style.md)" \
-  --permission-mode acceptEdits || exit 1
+  --permission-mode acceptEdits
+crc=$?; rm -f "$PROMPT_FILE"
+(( crc != 0 )) && { echo "finalize failed (exit $crc)"; exit 1; }
 VAULT="$(node -e 'import("./lib/env.mjs").then(m=>console.log(m.loadEnv().VAULT_STAGING_DIR||""))')"
 if [[ -n "$VAULT" && -f "drafts/$DATE-$RANK-final.md" ]]; then
   mkdir -p "$VAULT" && cp "drafts/$DATE-$RANK-final.md" "$VAULT/LinkedIn Post $DATE-$RANK FINAL.md"

@@ -1,0 +1,28 @@
+{
+  "type": "chart",
+  "kind": "bar",
+  "kicker": "Stablecoins",
+  "headline": "One token holds the market the EBA can observe",
+  "unit": "%",
+  "data": [
+    {
+      "label": "USDC",
+      "value": 95.03
+    },
+    {
+      "label": "USDG",
+      "value": 3.77
+    },
+    {
+      "label": "EURC",
+      "value": 0.68
+    },
+    {
+      "label": "EURCV",
+      "value": 0.26
+    }
+  ],
+  "highlight": "USDC",
+  "source": "EBA, data as of 30 Sep 2026",
+  "tag": "EU · MiCA"
+}
