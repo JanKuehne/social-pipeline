@@ -38,10 +38,16 @@ rc=0
     PROMPT_FILE="$(mktemp -t social-prompt)"
     sed "s/{{DATE}}/$DATE/g" prompts/ideas.md > "$PROMPT_FILE"
     # run-claude.mjs stops a hung Claude after CLAUDE_STEP_TIMEOUT_MIN (15).
+    # dontAsk refuses anything not listed. acceptEdits did not: it approved any
+    # write in the repo, and Claude reads files in its working dir by default,
+    # so .env.local needs the explicit deny. Both measured 2026-12-06.
     node scripts/run-claude.mjs "$PROMPT_FILE" \
       ${SOCIAL_CLAUDE_MODEL:+--model "$SOCIAL_CLAUDE_MODEL"} \
-      --allowedTools "Read" "Glob" "Edit(state/ideas/**)" \
-      --permission-mode acceptEdits
+      --allowedTools "Read(./config/**)" "Read(./state/**)" "Glob" \
+                     "Write(./state/ideas/**)" "Edit(./state/ideas/**)" \
+      --disallowedTools "Read(./.env*)" "Read(~/llm-stack/**)" \
+                        "Read(~/Developer/**)" "Read(~/.ssh/**)" "Bash" \
+      --permission-mode dontAsk
     crc=$?
     rm -f "$PROMPT_FILE"
     if (( crc == 124 )); then export SOCIAL_FAIL_REASON="the Claude step timed out after ${CLAUDE_STEP_TIMEOUT_MIN:-15} min"

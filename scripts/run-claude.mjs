@@ -12,12 +12,19 @@
 
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { loadEnv } from "../lib/env.mjs";
 
 const [promptFile, ...rest] = process.argv.slice(2);
 const minutes = Number(process.env.CLAUDE_STEP_TIMEOUT_MIN || 15);
 const prompt = readFileSync(promptFile, "utf8");
 
-const child = spawn(process.env.CLAUDE_BIN || "claude", ["-p", prompt, ...rest], { stdio: ["ignore", "inherit", "inherit"] });
+// Under launchd there is no login session, so no keychain login for Claude
+// Code: it authenticates with the long-lived token from `claude setup-token`,
+// kept in .env.local. Only this one key is passed on, not the whole file.
+const { CLAUDE_CODE_OAUTH_TOKEN } = loadEnv();
+const childEnv = CLAUDE_CODE_OAUTH_TOKEN ? { ...process.env, CLAUDE_CODE_OAUTH_TOKEN } : process.env;
+
+const child = spawn(process.env.CLAUDE_BIN || "claude", ["-p", prompt, ...rest], { stdio: ["ignore", "inherit", "inherit"], env: childEnv });
 let timedOut = false;
 const timer = setTimeout(() => {
   timedOut = true;
