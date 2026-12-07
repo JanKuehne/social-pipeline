@@ -32,7 +32,13 @@
       "score": 7.8,
       "pillar": "1",
       "score_reason": "S1:9 S2:1",
-      "scored_by": "heuristic"
+      "scored_by": "heuristic",
+      "freshness": {
+        "status": "fresh",
+        "published": "2026-12-02",
+        "basis": "url",
+        "age_days": 3
+      }
     },
     {
       "id": "d3d1c336ff",
@@ -54,7 +60,13 @@
       "score": 7,
       "pillar": "1",
       "score_reason": "S1:5 S2:1",
-      "scored_by": "heuristic"
+      "scored_by": "heuristic",
+      "freshness": {
+        "status": "fresh",
+        "published": "2026-12-03",
+        "basis": "url",
+        "age_days": 2
+      }
     },
     {
       "id": "38cec381f7",
@@ -76,7 +88,13 @@
       "score": 5.5,
       "pillar": "1",
       "score_reason": "S1:3 S2:1",
-      "scored_by": "heuristic"
+      "scored_by": "heuristic",
+      "freshness": {
+        "status": "fresh",
+        "published": "2026-12-02",
+        "basis": "url",
+        "age_days": 3
+      }
     },
     {
       "id": "d6d19961f6",
@@ -98,7 +116,13 @@
       "score": 5.1,
       "pillar": "1",
       "score_reason": "S1:3 S2:1",
-      "scored_by": "heuristic"
+      "scored_by": "heuristic",
+      "freshness": {
+        "status": "fresh",
+        "published": "2026-11-24",
+        "basis": "feed",
+        "age_days": 11
+      }
     },
     {
       "id": "76065d3623",
@@ -120,29 +144,13 @@
       "score": 5.1,
       "pillar": "1",
       "score_reason": "S1:2 S2:1",
-      "scored_by": "heuristic"
-    },
-    {
-      "id": "5099c08bb8",
-      "title": "Germany's Sparkasse bank begins crypto services rollout for 50M customers",
-      "summary": "Sparkassen start crypto trading in their app, DekaBank executes and holds custody; local banks activate one by one.",
-      "url": "https://cryptobriefing.com/germanys-sparkasse-bank-begins-crypto-services-rollout-for-50m-customers",
-      "sources": [
-        "Crypto Briefing"
-      ],
-      "links": [
-        "https://cryptobriefing.com/germanys-sparkasse-bank-begins-crypto-services-rollout-for-50m-customers"
-      ],
-      "published": "2026-10-20T08:00:00Z",
-      "language": "en",
-      "digest_kept": true,
-      "digest_topic": null,
-      "why_it_matters": null,
-      "origin": "digest",
-      "score": 4.5,
-      "pillar": "2",
-      "score_reason": "S2:4",
-      "scored_by": "heuristic"
+      "scored_by": "heuristic",
+      "freshness": {
+        "status": "fresh",
+        "published": "2026-12-02",
+        "basis": "url",
+        "age_days": 3
+      }
     },
     {
       "id": "06036c55fc",
@@ -164,7 +172,13 @@
       "score": 4,
       "pillar": "1",
       "score_reason": "S1:4",
-      "scored_by": "heuristic"
+      "scored_by": "heuristic",
+      "freshness": {
+        "status": "fresh",
+        "published": "2026-12-03",
+        "basis": "feed",
+        "age_days": 2
+      }
     },
     {
       "id": "f1d7e21816",
@@ -186,7 +200,14 @@
       "score": 1.8,
       "pillar": "1",
       "score_reason": "S1:2",
-      "scored_by": "heuristic"
+      "scored_by": "heuristic",
+      "freshness": {
+        "status": "fresh",
+        "published": "2026-11-29",
+        "basis": "feed",
+        "age_days": 6
+      }
     }
-  ]
+  ],
+  "max_age_days": 14
 }

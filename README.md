@@ -1,7 +1,8 @@
 # social-pipeline
 
 Every weekday morning: today's crypto/banking news → 3 ranked LinkedIn post
-ideas, each with 2–3 angles, one question for Jan and an English draft, sent to
+ideas, each with 2–3 angles, one question for Jan and a draft in the language
+of its news (German or English), sent to
 Telegram and dropped in the ubervault. Jan answers the question, runs
 `finalize`, posts by hand. See `CLAUDE.md` for the flow, `docs/sample/` for a
 real run.
