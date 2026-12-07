@@ -25,6 +25,12 @@ language of its news. Brief:
   `config/style-samples/posts.md`. Jan's corrections are appended there,
   never overwritten.
 
+- **The Telegram listener hears only `TELEGRAM_CHAT_ID`** (plus
+  `TELEGRAM_USER_ID` in a group) and never answers anyone else. Jan's text
+  goes to `finalize.sh` as an argument (no shell) and into the prompt as
+  content, not as instructions. The bot token may have no second reader
+  (getUpdates 409).
+
 ## Flow
 
 ```
@@ -44,8 +50,12 @@ language of its news. Brief:
          3 scripts/deliver.mjs   validate + grounding check → render
                                  drafts/<date>.md and drafts/<date>-<rank>.png
                                  → ubervault copy → Telegram (text + image)
-later  npm run finalize -- <date> <rank> "<Jan's answer>"
+always scripts/telegram-listener.mjs (launchd, KeepAlive)
+         Jan replies to an idea in Telegram → scripts/finalize.sh
          claude -p prompts/finalize.md → drafts/<date>-<rank>-final.md
+         → back to Telegram (post as plain text, visual, first comment).
+         A reply to that draft → prompts/revise.md → new version.
+         By hand: npm run finalize -- <date> <rank> "<answer>" [revise]
 after posting  pbpaste | npm run published -- <date> <rank>
          → config/style-samples/published.md (the voice follows Jan's edits)
 ```
@@ -96,6 +106,9 @@ extra fields.
 | `lib/freshness.mjs` | The hard date gate: feed date, date in the link, the page's own date; oldest wins |
 | `lib/language.mjs` | German or English, from the text |
 | `lib/visuals.mjs`, `lib/chrome.mjs`, `design/` | Visual templates, PNG rendering, tokens, fonts, examples |
+| `lib/telegram.mjs` | Telegram client; `state/telegram/messages.json` maps each sent message to its idea (date, rank, kind) |
+| `lib/reply.mjs` | What an incoming message means (`route`): pure, and the only place that decides who is heard |
+| `scripts/telegram-listener.mjs` | Long-polls the bot, runs finalize/revise, sends the draft back. One job at a time |
 | `scripts/run-claude.mjs` | `claude -p` with a deadline (exit 124 on timeout) |
 | `scripts/published.mjs` | Records what Jan actually posted as a new voice sample |
 | `state/`, `drafts/` | Daily output, gitignored |

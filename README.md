@@ -48,10 +48,41 @@ copy a file from `design/examples/`, change the data, then:
 npm run visuals -- --spec my-visual.json --out ~/Desktop
 ```
 
-## Finalize a post
+## Reply in Telegram
+
+Reply to an idea's message (or its image) with your 1-2 sentence answer to its
+question. A few minutes later the final draft comes back in the same chat: the
+post as plain text to copy, the visual, then the first comment. Reply to that
+draft with what to change ("kürzer", "drop the last line") and you get a new
+version. Without the reply function, start with the number: `2: your answer`
+(latest ideas). `/help` repeats this.
+
+Only messages from `TELEGRAM_CHAT_ID` are heard; everyone else gets no answer
+at all. If that chat is a group, set `TELEGRAM_USER_ID` too. It runs
+`scripts/finalize.sh`, so the same `claude -p` on the subscription as the
+morning run. Nothing is posted anywhere.
+
+The listener is a second LaunchDaemon that stays up:
+
+```zsh
+sudo install -m 644 -o root -g wheel launchd/com.jan.social-pipeline-listener.plist /Library/LaunchDaemons/
+sudo launchctl bootstrap system /Library/LaunchDaemons/com.jan.social-pipeline-listener.plist
+tail -f ~/Library/Logs/social-pipeline/listener.log    # "listening (chat …)"
+```
+
+After a `git pull` that touches the listener:
+`sudo launchctl kickstart -k system/com.jan.social-pipeline-listener`.
+
+**One bot, one reader.** Telegram gives a bot a single update queue. If
+another process polls the same bot token (an agent, a webhook), the listener
+gets a 409, says so once in the chat, and replies do not work. Then create a
+bot for this pipeline with @BotFather and put its token in `.env.local`.
+
+By hand, without Telegram:
 
 ```zsh
 npm run finalize -- 2026-12-05 1 "Most banks I talk to don't want to issue. They want their corporate clients to be able to hold and settle USDC and EURC."
+npm run finalize -- 2026-12-05 1 "shorter, and drop the last line" revise
 ```
 
 ## Cost
