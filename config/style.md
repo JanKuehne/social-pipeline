@@ -19,10 +19,28 @@ on: take the tone, leave the branding.
 
 ## Language
 
-**English** (Jan's decision, 5 Dec 2026; the brief's "auf Deutsch" is
-superseded). Plain international English a German or French banker reads
-without effort. British or American spelling: follow the samples ("programme",
-"organisers" appear, so British where it matters).
+**The post is written in the language of its news** (Jan's decision, 7 Dec
+2026): German news, German post; English news, English post. English stays
+the default where the source is mixed or unclear.
+
+English: plain international English a German or French banker reads without
+effort. British spelling where it matters ("programme", "organisers" appear
+in the samples).
+
+German: Jan's own German post is sample 1 in `posts.md` (the neosfer
+prototype, his most-read post). From it:
+- The trade's English terms stay English: Custody, Stablecoin, Compliant,
+  Bank-to-Bank, Wallet, Crypto. No forced translations ("Verwahrstelle für
+  Kryptowerte" only where the law is quoted).
+- Dash is " – " (spaced en dash), where the English posts use " - ". Never an
+  em dash in either language.
+- Decimal comma, per cent without a space: "6,5%".
+- No "Sie" and no "du" at the reader: he writes "Der Nutzer", "wir", or
+  impersonally. An offer to talk is "gern melden", not a form of address.
+- Everything else in this profile applies unchanged: first line an image or a
+  number, the reframe, fragments ("Schnell. Günstig. Compliant."), mechanics
+  with a sourced figure ("So funktioniert's:", "Zum Vergleich:"), no closing
+  question.
 
 ## What makes a post Jan's
 
@@ -67,7 +85,7 @@ No obligatory question to the audience: not one sample ends with one.
 - Length: mostly 300–900 characters; the longest explanatory post ~1,100.
 - Paragraphs of 1–3 sentences, blank line between. No bullet points, no
   emojis in the text (none in any sample).
-- Dash: Jan writes " - " (spaced hyphen), never an em dash.
+- Dash: " - " (spaced hyphen) in English, " – " in German, never an em dash.
 - Hashtags: usually none; if any, 3–5 at the end, for events.
 - "We"/"I" only where Jan was actually there.
 

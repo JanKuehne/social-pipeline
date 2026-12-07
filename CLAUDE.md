@@ -1,6 +1,7 @@
 # social-pipeline
 
-Daily news → 3 ranked LinkedIn post ideas with English drafts for Jan. Brief:
+Daily news → 3 ranked LinkedIn post ideas with drafts for Jan, each in the
+language of its news. Brief:
 `docs/brief.md`. **Never posts anything.** Jan reviews and posts by hand.
 
 ## Hard rules
@@ -12,7 +13,14 @@ Daily news → 3 ranked LinkedIn post ideas with English drafts for Jan. Brief:
 - Personal brand, not AMINA: no AMINA branding, AMINA news only by exception.
 - Drafts never contain links (link goes in the first comment). No invented
   facts or figures: only what the candidates say.
-- **Posts are in English** (Jan's decision 5 Dec 2026; the brief's "auf Deutsch" is superseded).
+- **A post is written in the language of its news** (Jan's decision 7 Dec
+  2026): German news, German post; otherwise English. Notes for Jan (title,
+  angles, why now) stay English.
+- **Only news becomes an idea.** Anything older than 7 days on any date we
+  know (feed, link, the article's own page) is dropped in `collect.mjs`
+  (`lib/freshness.mjs`); a candidate with no date at all is marked `undated`
+  and may not carry an idea. The first live run put a 2023 story in two ideas;
+  do not weaken this to a score.
 - Tone rules live in `config/style.md`, built from Jan's own posts in
   `config/style-samples/posts.md`. Jan's corrections are appended there,
   never overwritten.
@@ -23,10 +31,13 @@ Daily news → 3 ranked LinkedIn post ideas with English drafts for Jan. Brief:
 06:30  ~/llm-stack news_digest  → ~/llm-stack/jobs/state/items/<date>.jsonl
 07:05  scripts/daily.sh (launchd, weekdays)
          1 scripts/collect.mjs   digest + inbox/<source>/ (+ Serper) → dedupe
+                                 → drop anything older than 7 days
                                  → skip stories used in last 14 days
                                  → score: local-worker 70% + heuristic 30%
                                  → state/candidates/<date>.json (top 12)
                                  → read the article + primary source of the top 5
+                                   (article dated older than 7 days: dropped,
+                                   next one moves up)
          2 claude -p prompts/ideas.md → state/ideas/<date>.json (one file; each
                                  idea lists its facts with verbatim quotes and
                                  a visual spec). Stopped after 15 min.
@@ -81,12 +92,14 @@ extra fields.
 | `lib/local-model.mjs` | LiteLLM scoring, null on failure (heuristic takes over) |
 | `lib/ideas.mjs` | Validation of Claude's output, Telegram and markdown rendering |
 | `lib/grounding.mjs` | Checks every source URL, quote and figure (draft and visual) of an idea against the candidates |
-| `lib/article.mjs` | Reads the article and its primary source for the top candidates |
+| `lib/article.mjs` | Reads the article and its primary source for the top candidates, plus the page's own date and language |
+| `lib/freshness.mjs` | The hard date gate: feed date, date in the link, the page's own date; oldest wins |
+| `lib/language.mjs` | German or English, from the text |
 | `lib/visuals.mjs`, `lib/chrome.mjs`, `design/` | Visual templates, PNG rendering, tokens, fonts, examples |
 | `scripts/run-claude.mjs` | `claude -p` with a deadline (exit 124 on timeout) |
 | `scripts/published.mjs` | Records what Jan actually posted as a new voice sample |
 | `state/`, `drafts/` | Daily output, gitignored |
-| `docs/sample/` | One real run (5 Dec 2026) for reference |
+| `docs/sample/` | One run on real news (5 Dec 2026) for reference; made with `--max-age 14`, so one idea is older than a live run would allow |
 
 ## Dev
 

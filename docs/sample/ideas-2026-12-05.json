@@ -3,6 +3,7 @@
   "ideas": [
     {
       "rank": 1,
+      "language": "en",
       "title": "Euro stablecoins: supply isn't the problem",
       "pillar": "1",
       "news_title": "USDC holds 95% of the EU's tracked MiCA stablecoin market",
@@ -63,6 +64,7 @@
     },
     {
       "rank": 2,
+      "language": "en",
       "title": "Stablecoin reserves are a deposit business",
       "pillar": "1",
       "news_title": "ECB Wants MiCA's 30% Bank-Deposit Rule for Stablecoins Cut",
@@ -123,6 +125,7 @@
     },
     {
       "rank": 3,
+      "language": "en",
       "title": "MiCA gets teeth: check your partner's licence",
       "pillar": "2",
       "news_title": "ESMA Urges Unauthorised Crypto Firms to Wind Down EU Activity",

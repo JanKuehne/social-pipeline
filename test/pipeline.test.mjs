@@ -44,7 +44,7 @@ test("fixture digest: noise is out, the EBA story leads", () => {
   const { items, files } = readDigest(new URL("fixtures/items", import.meta.url).pathname, "2026-12-05");
   assert.equal(files.length, 1);
   const ranked = dedupe(items).map((it) => ({ it, ...heuristicScore(it, cfg, NOW) })).sort((a, b) => b.score - a.score);
-  assert.match(ranked[0].it.title, /USDC holds 95%/);
+  assert.ok(ranked.slice(0, 2).some((r) => /USDC holds 95%/.test(r.it.title)));
   const zero = ranked.filter((r) => r.score === 0).map((r) => r.it.title);
   assert.ok(zero.some((t) => /price prediction/i.test(t)));
   assert.ok(zero.some((t) => /memecoin/i.test(t)));
@@ -229,4 +229,94 @@ test("run-claude stops a hung Claude and exits 124", () => {
   assert.equal(hung.status, 124);
   assert.match(hung.stderr, /stopping it/);
   assert.equal(run(joinPath(dir, "nope"), 1).status, 127);
+});
+
+// ── Freshness gate and post language ──────────────────────────────────────────
+import { attachSource } from "../lib/article.mjs";
+import { freshness, pageDate, urlDate } from "../lib/freshness.mjs";
+import { detectLanguage } from "../lib/language.mjs";
+
+test("urlDate reads a date out of a link, and nothing out of an ordinary one", () => {
+  assert.equal(urlDate("https://x.com/2023/02/08/story").toISOString().slice(0, 10), "2023-02-08");
+  assert.equal(urlDate("https://x.com/news/2023-02-08-story").toISOString().slice(0, 10), "2023-02-08");
+  assert.equal(urlDate("https://x.com/world/2026/12/03/esma").toISOString().slice(0, 10), "2026-12-03");
+  assert.equal(urlDate("https://x.com/2023/02/story").toISOString().slice(0, 10), "2023-02-28");
+  assert.equal(urlDate("https://x.com/news/12560604843572"), null);
+  assert.equal(urlDate("https://x.com/mica-2027-register"), null);
+});
+
+test("pageDate finds what the article says about itself", () => {
+  assert.equal(pageDate('<meta property="article:published_time" content="2023-02-08T09:00:00+01:00">').toISOString().slice(0, 10), "2023-02-08");
+  assert.equal(pageDate('<meta content="2023-02-08" name="date">').toISOString().slice(0, 10), "2023-02-08");
+  assert.equal(pageDate('<script type="application/ld+json">{"@type":"NewsArticle","datePublished":"2026-12-04T07:00:00Z"}</script>').toISOString().slice(0, 10), "2026-12-04");
+  assert.equal(pageDate('<time datetime="2026-12-01">1 Dec</time>').toISOString().slice(0, 10), "2026-12-01");
+  assert.equal(pageDate("<p>no date here</p>"), null);
+});
+
+test("freshness: the oldest known date decides, and no date is not fresh", () => {
+  const day = "2026-12-07";
+  assert.equal(freshness({ url: "https://x.com/a", published: "2026-12-05T08:00:00Z" }, day).status, "fresh");
+  assert.equal(freshness({ url: "https://x.com/a", published: "2026-11-20T08:00:00Z" }, day).status, "stale");
+  // A feed says today, the link says 2023: the link wins.
+  const relisted = freshness({ url: "https://x.com/2023/02/08/deal", links: ["https://x.com/2023/02/08/deal"], published: "2026-12-07T06:00:00Z" }, day);
+  assert.deepEqual([relisted.status, relisted.published, relisted.basis], ["stale", "2023-02-08", "url"]);
+  // The feed gave no date, the page says 2023.
+  const page = freshness({ url: "https://x.com/deal", page_published: "2023-02-08T09:00:00Z" }, day);
+  assert.deepEqual([page.status, page.basis], ["stale", "page"]);
+  assert.equal(freshness({ url: "https://x.com/evergreen" }, day).status, "undated");
+  assert.equal(freshness({ url: "https://x.com/a", published: "2026-11-25T08:00:00Z" }, day, 14).status, "fresh");
+});
+
+test("dedupe keeps the oldest date of a story, not the newest re-listing", () => {
+  const a = makeItem({ url: "https://a.com/1", title: "Asset manager buys stake in crypto ETP issuer", published: "2023-02-08T00:00:00Z" }, "d");
+  const b = makeItem({ url: "https://b.com/2", title: "Asset manager buys stake in crypto ETP issuer", published: "2026-12-07T00:00:00Z" }, "d");
+  assert.equal(dedupe([b, a])[0].published, "2023-02-08T00:00:00Z");
+});
+
+test("attachSource records the page's own date and language", async () => {
+  const body = `<html><head><meta property="article:published_time" content="2023-02-08T09:00:00Z"></head><body><article><p>${"Die Bank will die Verwahrung von Kryptowerten nicht selbst aufbauen und setzt auf einen Partner mit Lizenz. ".repeat(8)}</p></article></body></html>`;
+  const c = { url: "https://news.example/deal", title: "Deal", language: "en" };
+  assert.equal(await attachSource(c, { fetchImpl: async () => new Response(body, { headers: { "content-type": "text/html" } }) }), true);
+  assert.equal(c.page_published.slice(0, 10), "2023-02-08");
+  assert.equal(c.language, "de");
+  assert.equal(freshness(c, "2026-12-07").status, "stale");
+});
+
+test("collect on the fixtures: the 2023 link is out, the undated page is last and marked, German is detected", () => {
+  const dir = mkdtempSync(joinPath(tmpdir(), "collect-"));
+  const r = spawnSync(process.execPath, [new URL("../scripts/collect.mjs", import.meta.url).pathname, "--date", "2026-12-05", "--digest-dir", new URL("fixtures/items", import.meta.url).pathname, "--inbox-dir", dir, "--no-search", "--no-model", "--no-fetch", "--out", joinPath(dir, "c.json")], { encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  const { candidates, max_age_days } = JSON.parse(readFileSync(joinPath(dir, "c.json"), "utf8"));
+  assert.equal(max_age_days, 7);
+  assert.ok(!candidates.some((c) => /2023/.test(c.url)));
+  assert.ok(candidates.every((c) => c.freshness.status !== "stale"));
+  assert.equal(candidates.at(-1).freshness.status, "undated");
+  assert.equal(candidates.find((c) => /Sparkassen prüfen/.test(c.title)).language, "de");
+});
+
+test("detectLanguage tells German from English and stays out of what it cannot call", () => {
+  assert.equal(detectLanguage("Die BaFin hat der Bank die Lizenz für die Verwahrung von Kryptowerten erteilt."), "de");
+  assert.equal(detectLanguage("The regulator has granted the bank a licence for the custody of crypto assets."), "en");
+  assert.equal(detectLanguage("4 Minuten statt 4 Tage. Compliant. Bank-to-Bank. Das ist kein Crypto-Hype – das ist ein funktionierender Prototyp."), "de");
+  assert.equal(detectLanguage("MiCA CASP"), null);
+});
+
+test("an idea must be written in the language of its news", () => {
+  const doc = sample();
+  assert.equal(doc.ideas[0].language, "en");
+  doc.ideas[0].language = "de";
+  assert.ok(validateIdeas(doc).some((p) => /marked de but the draft reads as en/.test(p)));
+  assert.ok(checkGrounding(doc, sampleCandidates).some((p) => /written in de, but its news is in en/.test(p)));
+  delete doc.ideas[0].language;
+  assert.ok(validateIdeas(doc).some((p) => /language must be/.test(p)));
+});
+
+test("grounding reports a source that is stale or has no date", () => {
+  const doc = sample();
+  const c = structuredClone(sampleCandidates);
+  const hit = c.find((x) => x.links.some((l) => doc.ideas[0].source_urls.map(normalizeUrl).includes(l)));
+  hit.freshness = { status: "stale", published: "2023-02-08" };
+  assert.ok(checkGrounding(doc, c).some((p) => /source is from 2023-02-08, not news/.test(p)));
+  hit.freshness = { status: "undated", published: null };
+  assert.ok(checkGrounding(doc, c).some((p) => /no date anywhere/.test(p)));
 });

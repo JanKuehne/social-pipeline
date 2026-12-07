@@ -4,9 +4,11 @@
  *
  *   digest JSONL + inbox/<source>/*.jsonl (+ optional Serper topic queries)
  *     → dedupe (same url, or titles sharing most words)
+ *     → drop anything older than 7 days (feed date, date in the link)
  *     → drop stories already turned into ideas in the last 14 days
  *     → score: local-worker via LiteLLM, heuristic where the model gives nothing
- *     → article text + primary source for the top 5
+ *     → article text + primary source for the top 5; the article's own date
+ *       is the last freshness check, a stale one is dropped and the next moves up
  *     → state/candidates/<date>.json, the top N, for the Claude step
  *
  * No Claude here and no paid model: this is the cheap filter in front of it.
@@ -16,6 +18,7 @@
  *   node scripts/collect.mjs --date 2026-12-05
  *   node scripts/collect.mjs --digest-dir test/fixtures/items --no-search --no-model
  *   node scripts/collect.mjs --top 15 --days 2
+ *   node scripts/collect.mjs --max-age 10       # days a story may be old (default 7)
  *   node scripts/collect.mjs --no-fetch         # do not read the articles behind the top picks
  */
 
@@ -23,7 +26,8 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSy
 import { join } from "node:path";
 import { ROOT, argValue, loadEnv, today } from "../lib/env.mjs";
 import { dedupe, heuristicScore, jaccard, readDigest, recentlyUsed, searchTopics, titleTokens } from "../lib/items.mjs";
-import { attachSources } from "../lib/article.mjs";
+import { attachSource } from "../lib/article.mjs";
+import { DEFAULT_MAX_AGE_DAYS, freshness } from "../lib/freshness.mjs";
 import { scoreWithLocalModel } from "../lib/local-model.mjs";
 
 const args = process.argv.slice(2);
@@ -66,12 +70,23 @@ if (!args.includes("--no-search") && env.SERPER_DEV_KEY) {
 const merged = dedupe([...digest.items, ...inbox, ...searched]);
 note(`merged: ${digest.items.length + inbox.length + searched.length} → ${merged.length} stories`);
 
+// ── Too old ───────────────────────────────────────────────────────────────────
+// A hard gate on the dates we have before any fetching: feed date and dates in
+// the link. The article's own date is checked further down for the top picks.
+const maxAge = Number(argValue(args, "--max-age") || env.MAX_AGE_DAYS || DEFAULT_MAX_AGE_DAYS);
+const stale = merged.filter((it) => freshness(it, date, maxAge).status === "stale");
+if (stale.length) {
+  note(`older than ${maxAge} days: ${stale.length} dropped`);
+  for (const it of stale.slice(0, 8)) note(`  ✗ ${freshness(it, date, maxAge).published}  ${it.title.slice(0, 70)}`);
+}
+const current = merged.filter((it) => !stale.includes(it));
+
 // ── Already used ─────────────────────────────────────────────────────────────
 const used = recentlyUsed(join(ROOT, "state/ideas"), date);
-const fresh = merged.filter(
+const fresh = current.filter(
   (it) => !it.links.some((l) => used.urls.has(l)) && !used.titles.some((t) => jaccard(t, titleTokens(it.title)) >= 0.5),
 );
-if (fresh.length < merged.length) note(`used in the last 14 days: ${merged.length - fresh.length} dropped`);
+if (fresh.length < current.length) note(`used in the last 14 days: ${current.length - fresh.length} dropped`);
 
 // ── Score ─────────────────────────────────────────────────────────────────────
 const heur = fresh.map((it) => heuristicScore(it, cfg));
@@ -111,29 +126,53 @@ const scored = fresh
   })
   .sort((a, b) => b.score - a.score);
 
-const candidates = scored.filter((it) => it.score > 0).slice(0, top);
+const ranked = scored.filter((it) => it.score > 0);
 
-// ── Source text for the top picks ─────────────────────────────────────────────
+// ── Source text and the article's own date for the top picks ──────────────────
 // The article itself, and the supervisor's own page where the article links to
 // it, so the drafts quote the source and not a local model's summary of it.
+// Reading the page is also the last freshness check: an article that says it
+// is from 2023 is dropped and the next one moves up, until `sourceTop` picks
+// are read and verified (or we have tried three times as many).
 const sourceTop = Number(argValue(args, "--sources") ?? 5);
+const candidates = [];
 if (!args.includes("--no-fetch") && sourceTop > 0) {
-  note(`sources: reading the top ${Math.min(sourceTop, candidates.length)}`);
-  await attachSources(candidates, { top: sourceTop, log: note });
+  note(`sources: reading the top ${sourceTop}`);
+  let verified = 0, tries = 0;
+  for (const c of ranked) {
+    if (candidates.length >= top) break;
+    if (verified < sourceTop && tries < sourceTop * 3) {
+      tries++;
+      await attachSource(c, { log: note });
+      const f = freshness(c, date, maxAge);
+      if (f.status === "stale") {
+        note(`  ✗ dropped, the page is dated ${f.published} (${f.basis}): ${c.title.slice(0, 60)}`);
+        continue;
+      }
+      if (f.status === "fresh" && c.article_text) verified++;
+    }
+    candidates.push(c);
+  }
 } else {
   note("sources: skipped (--no-fetch)");
+  candidates.push(...ranked.slice(0, top));
 }
+for (const c of candidates) c.freshness = freshness(c, date, maxAge);
+// Dated stories first: an undated one is material at best, never the occasion.
+candidates.sort((a, b) => (a.freshness.status === "undated") - (b.freshness.status === "undated") || b.score - a.score);
+const undated = candidates.filter((c) => c.freshness.status === "undated").length;
+if (undated) note(`undated: ${undated} candidate(s) have no date anywhere and may not carry an idea`);
 
 // ── Write ─────────────────────────────────────────────────────────────────────
 mkdirSync(join(ROOT, "state/candidates"), { recursive: true });
-const outPath = join(ROOT, "state/candidates", `${date}.json`);
+const outPath = argValue(args, "--out") || join(ROOT, "state/candidates", `${date}.json`);
 writeFileSync(
   outPath,
   JSON.stringify(
-    { date, generated_at: new Date().toISOString(), model_used: modelUsed, total_stories: merged.length, log, candidates },
+    { date, generated_at: new Date().toISOString(), model_used: modelUsed, max_age_days: maxAge, total_stories: merged.length, log, candidates },
     null,
     2,
   ),
 );
 note(`\n${candidates.length} candidates → ${outPath}`);
-for (const c of candidates) console.log(`  ${c.score.toFixed(1).padStart(4)}  S${c.pillar || "-"}  ${c.title.slice(0, 90)}  [${c.sources.join(", ")}]`);
+for (const c of candidates) console.log(`  ${c.score.toFixed(1).padStart(4)}  S${c.pillar || "-"}  ${c.language}  ${c.freshness.published || "undated   "}  ${c.title.slice(0, 80)}  [${c.sources.join(", ")}]`);
