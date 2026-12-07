@@ -13,6 +13,7 @@
     "test": "node --test",
     "finalize": "zsh scripts/finalize.sh",
     "visuals": "node scripts/render-visuals.mjs",
-    "published": "node scripts/published.mjs"
+    "published": "node scripts/published.mjs",
+    "listen": "node scripts/telegram-listener.mjs"
   }
 }

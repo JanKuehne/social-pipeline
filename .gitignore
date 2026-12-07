@@ -10,3 +10,4 @@ inbox/*/
 state/published.json
 drafts/*.png
 drafts/*.html
+state/telegram/

@@ -20,6 +20,7 @@ import { htmlToPng } from "../lib/chrome.mjs";
 import { ROOT, argValue, loadEnv, today } from "../lib/env.mjs";
 import { checkGrounding } from "../lib/grounding.mjs";
 import { renderMarkdown, telegramMessages, validateIdeas } from "../lib/ideas.mjs";
+import { rememberMessage, telegramClient } from "../lib/telegram.mjs";
 import { TOKENS, renderVisualHtml, validateVisual } from "../lib/visuals.mjs";
 
 const args = process.argv.slice(2);
@@ -30,30 +31,24 @@ const dry = args.includes("--dry-run");
 const ideasPath = join(ROOT, "state/ideas", `${date}.json`);
 const draftPath = join(ROOT, "drafts", `${date}.md`);
 
+const tg = telegramClient(env);
+const live = !dry && tg.ready;
+
+/** Sends, and returns the message id (null in a dry run or without a bot). */
 async function telegram(text) {
-  if (dry || !env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) {
+  if (!live) {
     console.log(`\n--- telegram${dry ? " (dry run)" : " (no TELEGRAM_BOT_TOKEN/CHAT_ID)"} ---\n${text}`);
-    return;
+    return null;
   }
-  const res = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text, parse_mode: "HTML", disable_web_page_preview: true }),
-  });
-  if (!res.ok) throw new Error(`Telegram ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  return tg.send(text);
 }
 
 async function telegramPhoto(pngPath, caption) {
-  if (dry || !env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) {
+  if (!live) {
     console.log(`\n--- telegram photo${dry ? " (dry run)" : ""} --- ${pngPath}`);
-    return;
+    return null;
   }
-  const form = new FormData();
-  form.set("chat_id", env.TELEGRAM_CHAT_ID);
-  form.set("caption", caption);
-  form.set("photo", new Blob([readFileSync(pngPath)], { type: "image/png" }), "visual.png");
-  const res = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendPhoto`, { method: "POST", body: form });
-  if (!res.ok) throw new Error(`Telegram photo ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  return tg.sendPhoto(pngPath, caption);
 }
 
 // Why the Claude step produced nothing, when daily.sh knows (timeout, not logged in).
@@ -129,11 +124,12 @@ const [head, ...perIdea] = telegramMessages(doc);
 await telegram(head);
 const ranked = [...doc.ideas].sort((a, b) => a.rank - b.rank);
 for (const [k, m] of perIdea.entries()) {
-  await telegram(m);
+  // Remembered, so a reply to this message (or to its image) finds its idea.
+  rememberMessage(await telegram(m), { date, rank: ranked[k].rank, kind: "idea" });
   const img = images[ranked[k].rank];
   if (img) {
     try {
-      await telegramPhoto(join(ROOT, "drafts", img), `Visual for idea ${ranked[k].rank}`);
+      rememberMessage(await telegramPhoto(join(ROOT, "drafts", img), `Visual for idea ${ranked[k].rank}`), { date, rank: ranked[k].rank, kind: "visual" });
     } catch (err) {
       problems.push(`idea ${ranked[k].rank}: visual not sent (${err.message.slice(0, 100)})`);
     }

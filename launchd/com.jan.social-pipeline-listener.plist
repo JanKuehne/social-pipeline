@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  social-pipeline reply listener: always on. Reads Jan's replies to the bot
+  and answers with the final draft (scripts/telegram-listener.mjs).
+
+  A LaunchDaemon with UserName jankuehne, for the same reasons as the daily
+  job (see com.jan.social-pipeline.plist). KeepAlive restarts it if it dies;
+  ThrottleInterval keeps a crash loop from hammering Telegram.
+
+  Install (root): see README "Reply in Telegram".
+  /Library/LaunchDaemons/com.jan.social-pipeline-listener.plist  root:wheel 644
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.jan.social-pipeline-listener</string>
+
+    <key>UserName</key>
+    <string>jankuehne</string>
+
+    <key>WorkingDirectory</key>
+    <string>/Users/jankuehne/social-pipeline</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/opt/homebrew/bin/node</string>
+        <string>/Users/jankuehne/social-pipeline/scripts/telegram-listener.mjs</string>
+    </array>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/opt/homebrew/bin:/Users/jankuehne/.local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+        <key>HOME</key>
+        <string>/Users/jankuehne</string>
+    </dict>
+
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <true/>
+    <key>ThrottleInterval</key>
+    <integer>30</integer>
+
+    <key>StandardOutPath</key>
+    <string>/Users/jankuehne/Library/Logs/social-pipeline/listener.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/jankuehne/Library/Logs/social-pipeline/listener.log</string>
+</dict>
+</plist>
