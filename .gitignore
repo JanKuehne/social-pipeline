@@ -10,4 +10,5 @@ inbox/*/
 state/published.json
 drafts/*.png
 drafts/*.html
+drafts/*.json
 state/telegram/

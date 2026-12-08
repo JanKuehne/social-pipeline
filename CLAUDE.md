@@ -55,7 +55,10 @@ always scripts/telegram-listener.mjs (launchd, KeepAlive)
          claude -p prompts/finalize.md → drafts/<date>-<rank>-final.md
          → back to Telegram (post as plain text, visual, first comment).
          A reply to that draft → prompts/revise.md → new version.
-         By hand: npm run finalize -- <date> <rank> "<answer>" [revise]
+         A reply to an image → prompts/visual.md edits
+         drafts/<date>-<rank>-visual.json → scripts/revise-visual.mjs checks
+         it and redraws drafts/<date>-<rank>.png → new image to Telegram.
+         By hand: npm run finalize -- <date> <rank> "<answer>" [revise|visual]
 after posting  pbpaste | npm run published -- <date> <rank>
          → config/style-samples/published.md (the voice follows Jan's edits)
 ```
@@ -97,7 +100,7 @@ extra fields.
 | `config/pillars.json` | Content pillars, keywords, boosts, drop-list, Serper topic queries |
 | `config/style.md` | Jan's tone profile v1 |
 | `config/style-samples/posts.md` | Jan's own posts, transcribed, with impressions |
-| `prompts/` | The two Claude steps |
+| `prompts/` | The Claude steps: ideas, finalize, revise (text), visual (image data) |
 | `lib/items.mjs` | Item shape, dedupe, heuristic score, sources |
 | `lib/local-model.mjs` | LiteLLM scoring, null on failure (heuristic takes over) |
 | `lib/ideas.mjs` | Validation of Claude's output, Telegram and markdown rendering |
@@ -109,6 +112,7 @@ extra fields.
 | `lib/telegram.mjs` | Telegram client; `state/telegram/messages.json` maps each sent message to its idea (date, rank, kind) |
 | `lib/reply.mjs` | What an incoming message means (`route`): pure, and the only place that decides who is heard |
 | `scripts/telegram-listener.mjs` | Long-polls the bot, runs finalize/revise, sends the draft back. One job at a time |
+| `scripts/revise-visual.mjs` | Gate around a visual change: template limits, no new figures, redraw; on any failure the old spec and PNG stay |
 | `scripts/run-claude.mjs` | `claude -p` with a deadline (exit 124 on timeout) |
 | `scripts/published.mjs` | Records what Jan actually posted as a new voice sample |
 | `state/`, `drafts/` | Daily output, gitignored |
