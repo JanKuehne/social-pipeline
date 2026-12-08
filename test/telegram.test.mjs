@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
@@ -25,9 +25,11 @@ test("route: only Jan's chat is heard, and a group needs his user id too", () =>
   assert.equal(route(msg({ date: NOW / 1000 - 40 * 3600, reply_to_message: { message_id: 101 } }), ctx()).action, "ignore");
 });
 
-test("route: a reply to an idea or its image finalizes, a reply to a final draft revises", () => {
+test("route: a reply to an idea finalizes, to a final draft revises, to an image changes the image", () => {
   assert.deepEqual(route(msg({ reply_to_message: { message_id: 101 } }), ctx()), { action: "finalize", date: "2026-12-07", rank: 2, text: "Die meisten Häuser wollen halten, nicht emittieren." });
-  assert.equal(route(msg({ reply_to_message: { message_id: 102 } }), ctx()).action, "finalize");
+  // A reply to an image is about the image (8 Dec 2026: Jan asked for "Business Officer" on the visual and got the text revised).
+  assert.deepEqual(route(msg({ text: "change business officer to Business Officer", reply_to_message: { message_id: 102 } }), ctx()), { action: "visual", date: "2026-12-07", rank: 2, text: "change business officer to Business Officer" });
+  assert.equal(route(msg({ text: "im Bild bitte Business Officer groß", reply_to_message: { message_id: 201 } }), ctx()).action, "visual");
   assert.deepEqual(route(msg({ text: "kürzer bitte", reply_to_message: { message_id: 201 } }), ctx()), { action: "revise", date: "2026-12-07", rank: 2, text: "kürzer bitte" });
   assert.equal(route(msg({ text: "ok", reply_to_message: { message_id: 101 } }), ctx()).action, "hint");
   assert.equal(route(msg({ reply_to_message: { message_id: 555 } }), ctx()).action, "hint");
@@ -64,7 +66,10 @@ function fakeTelegram(updates) {
       const method = req.url.split("/").pop();
       let result = true;
       if (method === "getUpdates") result = polls++ === 0 ? updates : [];
-      else if (method === "sendMessage") {
+      else if (method === "sendPhoto") {
+        sent.push({ chat_id: JAN, photo: true, text: /name="caption"\r\n\r\n([^\r]*)/.exec(body)?.[1] });
+        result = { message_id: nextId++ };
+      } else if (method === "sendMessage") {
         const m = JSON.parse(body);
         sent.push(m);
         result = { message_id: nextId++ };
@@ -91,13 +96,14 @@ function runListener(dir, base, extra = {}) {
 function workdir() {
   const dir = mkdtempSync(join(tmpdir(), "listener-"));
   for (const d of ["tg", "state/ideas", "drafts"]) mkdirSync(join(dir, d), { recursive: true });
-  writeFileSync(join(dir, "state/ideas/2026-12-07.json"), JSON.stringify({ ideas: [{ rank: 1, title: "One" }, { rank: 2, title: "Banks <hold>" }] }));
+  writeFileSync(join(dir, "state/ideas/2026-12-07.json"), JSON.stringify({ ideas: [{ rank: 1, title: "One" }, { rank: 2, title: "Banks <hold>", visual: { type: "quote" } }] }));
   writeFileSync(join(dir, "tg/messages.json"), JSON.stringify({ 101: { date: "2026-12-07", rank: 2, kind: "idea", at: new Date().toISOString() } }));
   // Stands in for scripts/finalize.sh: writes the final file from its arguments.
   writeFileSync(
     join(dir, "fake-finalize.mjs"),
     `import { writeFileSync } from "node:fs";
 const [date, rank, text, mode] = process.argv.slice(2);
+if (mode === "visual") { if (text.includes("2099")) { console.error("visual not changed: figure(s) that are neither on the old visual, in the idea's facts nor in your message: 2099"); process.exit(1); } writeFileSync(process.env.SOCIAL_DATA_ROOT + "/drafts/" + date + "-" + rank + ".png", "png:" + text); process.exit(0); }
 if (text.includes("FAIL")) { console.error("finalize failed (exit 1)"); process.exit(1); }
 writeFileSync(process.env.SOCIAL_DATA_ROOT + "/drafts/" + date + "-" + rank + "-final.md", mode.toUpperCase() + ": " + text + "\\n\\n---\\nFirst comment: the source\\n");`,
   );
@@ -143,4 +149,69 @@ test("listener: a failed run and an unknown idea are reported, not swallowed", a
   assert.equal(r.code, 0, r.out);
   assert.match(tg.sent[1].text, /No final draft for idea 2\. It failed \(exit 1\)/);
   assert.match(tg.sent[2].text, /There is no idea 7 in the run of 2026-12-07/);
+});
+
+test("listener: a reply to the image changes the image and sends it back, text untouched", async () => {
+  const dir = workdir();
+  const cmd = { FINALIZE_CMD: `${process.execPath} ${join(dir, "fake-finalize.mjs")}` };
+  const map = JSON.parse(readFileSync(join(dir, "tg/messages.json"), "utf8"));
+  map[102] = { date: "2026-12-07", rank: 2, kind: "visual", at: new Date().toISOString() };
+  map[103] = { date: "2026-12-07", rank: 1, kind: "visual", at: new Date().toISOString() };
+  writeFileSync(join(dir, "tg/messages.json"), JSON.stringify(map));
+  const tg = await fakeTelegram([fromJan(1, "business officer -> Business Officer", 102), fromJan(2, "make it 2099", 102), fromJan(3, "bigger please", 103)]);
+  const r = await runListener(dir, tg.base, cmd);
+  tg.server.close();
+  assert.equal(r.code, 0, r.out);
+  assert.match(tg.sent[0].text, /Changing the visual for idea 2/);
+  assert.equal(tg.sent[1].photo, true);
+  assert.match(tg.sent[1].text, /Visual for idea 2, changed/);
+  assert.equal(readFileSync(join(dir, "drafts/2026-12-07-2.png"), "utf8"), "png:business officer -> Business Officer");
+  // The new image is itself a visual: replying to it changes it again.
+  assert.equal(JSON.parse(readFileSync(join(dir, "tg/messages.json"), "utf8"))["1001"].kind, "visual");
+  assert.match(tg.sent[3].text, /^⚠️ Visual not changed: figure\(s\).*2099/);
+  assert.match(tg.sent[4].text, /Idea 1 has no visual to change/);
+  assert.equal(tg.sent.length, 5);
+});
+
+// ── revise-visual.mjs: the gate around Claude's edit ─────────────────────────
+
+function visualDir() {
+  const dir = mkdtempSync(join(tmpdir(), "visual-"));
+  for (const d of ["state/ideas", "drafts"]) mkdirSync(join(dir, d), { recursive: true });
+  const visual = { type: "quote", kicker: "Stablecoins", quote: "We see demand from banks, not from retail.", person: "Jane Doe", role: "chief business officer", source: "Example AG, 7 Dec 2026" };
+  writeFileSync(join(dir, "state/ideas/2026-12-07.json"), JSON.stringify({ ideas: [{ rank: 2, title: "T", draft: "A draft with 45 tokens.", facts: [{ claim: "45 tokens", quote: "45 EMTs" }], visual }] }));
+  return { dir, spec: join(dir, "drafts/2026-12-07-2-visual.json") };
+}
+const reviseVisual = (dir, ...a) => spawnSync(process.execPath, [new URL("../scripts/revise-visual.mjs", import.meta.url).pathname, ...a], { encoding: "utf8", env: { ...process.env, SOCIAL_DATA_ROOT: dir } });
+
+test("revise-visual: Jan's casing lands on the image; a new figure or a broken spec keeps the old one", (t) => {
+  const { dir, spec } = visualDir();
+  assert.equal(reviseVisual(dir, "prepare", "2026-12-07", "2").status, 0);
+  const v = JSON.parse(readFileSync(spec, "utf8"));
+  assert.equal(v.role, "chief business officer");
+
+  // Unchanged: said so, not passed off as done.
+  let r = reviseVisual(dir, "apply", "2026-12-07", "2", "x");
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /visual not changed: nothing in it was changed/);
+
+  // A figure from nowhere: refused, old spec back. The same figure in Jan's own message: fine (checked below via render).
+  writeFileSync(spec, JSON.stringify({ ...v, role: "Chief Business Officer since 2019" }));
+  r = reviseVisual(dir, "apply", "2026-12-07", "2", "upper case please");
+  assert.match(r.stderr, /figure\(s\).*2019/);
+  assert.equal(JSON.parse(readFileSync(spec, "utf8")).role, "chief business officer");
+
+  writeFileSync(spec, JSON.stringify({ ...v, person: "" }));
+  assert.match(reviseVisual(dir, "apply", "2026-12-07", "2", "x").stderr, /person missing/);
+  writeFileSync(spec, "{ not json");
+  assert.match(reviseVisual(dir, "apply", "2026-12-07", "2", "x").stderr, /not valid JSON/);
+
+  writeFileSync(spec, JSON.stringify({ ...v, role: "Chief Business Officer" }));
+  r = reviseVisual(dir, "apply", "2026-12-07", "2", "Business Officer bitte groß");
+  if (/could not draw it/.test(r.stderr)) return t.skip("no Chrome here to draw the PNG");
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(readFileSync(join(dir, "drafts/2026-12-07-2.png")).length > 1000);
+  // The next change starts from the changed spec, not from the idea's original.
+  assert.equal(reviseVisual(dir, "prepare", "2026-12-07", "2").status, 0);
+  assert.equal(JSON.parse(readFileSync(spec, "utf8")).role, "Chief Business Officer");
 });

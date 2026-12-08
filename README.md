@@ -50,12 +50,20 @@ npm run visuals -- --spec my-visual.json --out ~/Desktop
 
 ## Reply in Telegram
 
-Reply to an idea's message (or its image) with your 1-2 sentence answer to its
-question. A few minutes later the final draft comes back in the same chat: the
-post as plain text to copy, the visual, then the first comment. Reply to that
-draft with what to change ("kürzer", "drop the last line") and you get a new
-version. Without the reply function, start with the number: `2: your answer`
-(latest ideas). `/help` repeats this.
+| Reply to | With | You get |
+|---|---|---|
+| an idea's text | your 1-2 sentence answer to its question | the final draft: post as plain text to copy, the visual, the first comment |
+| a final draft | what to change ("kürzer", "drop the last line") | a new version of the text |
+| an image | what it should say ("role: Chief Business Officer") | a new image; the text stays as it is |
+
+Without the reply function, start with the number: `2: your answer` (latest
+ideas). `/help` repeats this.
+
+An image change edits the image's data (wording, spelling, upper and lower
+case, which figure, which data point is highlighted) and draws it again from
+the same template. It cannot change colours, fonts or layout, and it refuses a
+figure that is neither on the old image, in the idea's facts nor in your
+message; then the old image stays and the chat says why.
 
 Only messages from `TELEGRAM_CHAT_ID` are heard; everyone else gets no answer
 at all. If that chat is a group, set `TELEGRAM_USER_ID` too. It runs
@@ -83,6 +91,7 @@ By hand, without Telegram:
 ```zsh
 npm run finalize -- 2026-12-05 1 "Most banks I talk to don't want to issue. They want their corporate clients to be able to hold and settle USDC and EURC."
 npm run finalize -- 2026-12-05 1 "shorter, and drop the last line" revise
+npm run finalize -- 2026-12-05 1 "role: Chief Business Officer" visual
 ```
 
 ## Cost

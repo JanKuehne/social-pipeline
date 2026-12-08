@@ -6,7 +6,7 @@
  *   node scripts/telegram-listener.mjs --once   one poll, handle what is there, exit
  *
  * Long-polls the bot's getUpdates, asks lib/reply.mjs what each message means,
- * and for "finalize" / "revise" runs scripts/finalize.sh: the same `claude -p`
+ * and for "finalize" / "revise" / "visual" runs scripts/finalize.sh: the same `claude -p`
  * on the subscription as `npm run finalize`, no API. One job at a time.
  *
  * It only ever answers TELEGRAM_CHAT_ID. Everyone else gets nothing, not even
@@ -102,26 +102,39 @@ async function job(msg, r) {
   if (revise && !existsSync(join(DATA, "drafts", `${r.date}-${r.rank}-final.md`)))
     return tg.send("That final draft is no longer on the Studio. Reply to the idea itself to write it again.", { replyTo: msg.message_id });
 
-  await tg.send(`✍️ ${revise ? "Revising the final draft" : "Writing the final draft"} for idea ${r.rank}: <i>${esc(String(idea.title || "").slice(0, 120))}</i>\nThis takes a few minutes.`, { replyTo: msg.message_id });
+  const visual = r.action === "visual";
+  const png = join(DATA, "drafts", `${r.date}-${r.rank}.png`);
+  if (visual && !(idea.visual?.type && idea.visual.type !== "none")) return tg.send(`Idea ${r.rank} has no visual to change.`, { replyTo: msg.message_id });
+
+  const doing = visual ? "Changing the visual" : revise ? "Revising the final draft" : "Writing the final draft";
+  await tg.send(`✍️ ${doing} for idea ${r.rank}: <i>${esc(String(idea.title || "").slice(0, 120))}</i>\nThis takes a few minutes.`, { replyTo: msg.message_id });
   const typing = setInterval(() => tg.call("sendChatAction", { chat_id: tg.chatId, action: "typing" }).catch(() => {}), 5000);
   // The answer sits between triple quotes in the prompt: it may not close them.
   const text = r.text.replace(/"{3,}/g, '"');
   log(`${r.action} ${r.date} #${r.rank} (${text.length} chars)`);
-  const { code, output } = await runFinalize(r.date, r.rank, text, revise ? "revise" : "finalize");
+  const { code, output } = await runFinalize(r.date, r.rank, text, r.action);
   clearInterval(typing);
   if (code !== 0) {
     log(`${r.action} failed, exit ${code}: ${output.slice(-300)}`);
-    return tg.send(`⚠️ No final draft for idea ${r.rank}. ${failureText(code, output)}`, { replyTo: msg.message_id });
+    // revise-visual.mjs says in one line why it kept the old image: that line is for Jan.
+    const why = output.split("\n").find((l) => l.startsWith("visual not changed:"));
+    if (visual && why) return tg.send(`⚠️ ${esc(why[0].toUpperCase() + why.slice(1))}`, { replyTo: msg.message_id });
+    return tg.send(`⚠️ No ${visual ? "new visual" : "final draft"} for idea ${r.rank}. ${failureText(code, output)}`, { replyTo: msg.message_id });
+  }
+  if (visual) {
+    // Tagged "visual": a reply to this image changes the image again.
+    rememberMessage(await tg.sendPhoto(png, `Visual for idea ${r.rank}, changed. Reply to it for another change.`), { date: r.date, rank: r.rank, kind: "visual" });
+    return log(`visual ${r.date} #${r.rank} sent`);
   }
 
   const tag = { date: r.date, rank: r.rank, kind: "final" };
   const { post, notes } = splitFinal(readFileSync(join(DATA, "drafts", `${r.date}-${r.rank}-final.md`), "utf8"));
   // Plain text, nothing around it: this message is what Jan copies into LinkedIn.
   for (const part of chunks(post)) rememberMessage(await tg.send(part, { html: false }), tag);
-  const png = join(DATA, "drafts", `${r.date}-${r.rank}.png`);
   if (existsSync(png)) {
     try {
-      rememberMessage(await tg.sendPhoto(png, `Visual for idea ${r.rank}`), tag);
+      // Tagged "visual", not "final": a reply to the image is about the image.
+      rememberMessage(await tg.sendPhoto(png, `Visual for idea ${r.rank}`), { ...tag, kind: "visual" });
     } catch (err) {
       log(`visual not sent: ${err.message}`);
     }
@@ -130,7 +143,7 @@ async function job(msg, r) {
   const tail = [
     notes ? `<b>First comment / notes</b>\n${esc(notes.slice(0, 1500))}` : null,
     warn.length ? `⚠️ Check before posting: ${esc(warn.join("; "))}.` : null,
-    `Reply to the draft with changes for a new version. Nothing is posted for you.`,
+    `Reply to the draft to change the text, to the image to change the image. Nothing is posted for you.`,
   ].filter(Boolean);
   rememberMessage(await tg.send(tail.join("\n\n")), tag);
   log(`${r.action} ${r.date} #${r.rank} sent`);

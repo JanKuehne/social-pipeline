@@ -2,6 +2,7 @@
 # Turn Jan's 1-2 sentence answer into the final draft for one idea.
 #   npm run finalize -- 2026-12-05 1 "Die meisten Häuser fragen nach …"
 #   npm run finalize -- 2026-12-05 1 "kürzer, und ohne den letzten Satz" revise
+#   npm run finalize -- 2026-12-05 1 "role: Chief Business Officer" visual
 # Usually started by scripts/telegram-listener.mjs when Jan replies in Telegram.
 # Writes drafts/<date>-<rank>-final.md (and copies it to the vault staging
 # folder). Runs on the Claude subscription, like the daily step, and with the
@@ -16,7 +17,12 @@ fi
 [[ "$DATE" =~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' && "$RANK" =~ '^[0-9]$' ]] || { echo "bad date or rank"; exit 2; }
 [ -f "state/ideas/$DATE.json" ] || { echo "no state/ideas/$DATE.json"; exit 1; }
 FINAL="drafts/$DATE-$RANK-final.md"
-if [[ "$MODE" == "revise" ]]; then
+if [[ "$MODE" == "visual" ]]; then
+  # Jan wants the image changed: $ANSWER says how. Claude edits the spec,
+  # revise-visual.mjs checks it and draws the PNG again (see below).
+  node scripts/revise-visual.mjs prepare "$DATE" "$RANK" || exit 1
+  PROMPT="$(cat prompts/visual.md)"
+elif [[ "$MODE" == "revise" ]]; then
   # A second pass on an existing final draft: $ANSWER is Jan's feedback on it.
   [ -f "$FINAL" ] || { echo "no $FINAL to revise"; exit 1; }
   cp "$FINAL" "drafts/$DATE-$RANK-final.prev.md"
@@ -40,7 +46,15 @@ node scripts/run-claude.mjs "$PROMPT_FILE" \
                     "Read(~/Developer/**)" "Read(~/.ssh/**)" "Bash" \
   --permission-mode dontAsk
 crc=$?; rm -f "$PROMPT_FILE"
-(( crc != 0 )) && { echo "finalize failed (exit $crc)"; exit $crc; }
+if (( crc != 0 )); then
+  # A half-edited visual spec must not be taken for the current one next time.
+  [[ "$MODE" == "visual" && -f "drafts/$DATE-$RANK-visual.prev.json" ]] && cp "drafts/$DATE-$RANK-visual.prev.json" "drafts/$DATE-$RANK-visual.json"
+  echo "finalize failed (exit $crc)"; exit $crc
+fi
+if [[ "$MODE" == "visual" ]]; then
+  node scripts/revise-visual.mjs apply "$DATE" "$RANK" "$ANSWER"
+  exit $?
+fi
 [ -s "$FINAL" ] || { echo "Claude finished but wrote no $FINAL"; exit 1; }
 VAULT="$(node -e 'import("./lib/env.mjs").then(m=>console.log(m.loadEnv().VAULT_STAGING_DIR||""))')"
 if [[ -n "$VAULT" ]]; then
