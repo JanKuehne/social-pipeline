@@ -16,6 +16,19 @@ language of its news. Brief:
 - **A post is written in the language of its news** (Jan's decision 7 Dec
   2026): German news, German post; otherwise English. Notes for Jan (title,
   angles, why now) stay English.
+  A German story among the top picks first gets a search for a piece on the
+  same event from a serious English outlet (`lib/english-source.mjs`,
+  `english_outlets` in `config/pillars.json`; Jan, 10 Dec 2026). Found and
+  readable: that piece is the article and the post is English. Item language
+  comes from the headline, then the feed label, and only last from the
+  summary, which the digest's local model writes in English for German news too.
+- **The mix** (Jan, 10 Dec 2026: too much regulation and Germany; more Europe,
+  market, peers). `classify` and `balance` in `lib/items.mjs` cap Germany and
+  regulation at half the candidate list when near-equal alternatives exist
+  (`mix` in `config/pillars.json`); `prompts/ideas.md` asks for at most one
+  German and one regulator-driven idea of three. No point bonus for being
+  German. The upstream digest's feed list (~/llm-stack) is not ours to change
+  here; if the mix stays narrow, look there next.
 - **Only news becomes an idea.** Anything older than 7 days on any date we
   know (feed, link, the article's own page) is dropped in `collect.mjs`
   (`lib/freshness.mjs`); a candidate with no date at all is marked `undated`
@@ -40,7 +53,11 @@ language of its news. Brief:
                                  → drop anything older than 7 days
                                  → skip stories used in last 14 days
                                  → score: local-worker 70% + heuristic 30%
+                                 → mix: Germany and regulation ≤ half the list
+                                   where near-equal alternatives exist
                                  → state/candidates/<date>.json (top 12)
+                                 → German top story: look for a serious English
+                                   piece on the same event (Serper + local model)
                                  → read the article + primary source of the top 5
                                    (article dated older than 7 days: dropped,
                                    next one moves up)
@@ -58,6 +75,8 @@ always scripts/telegram-listener.mjs (launchd, KeepAlive)
          A reply to an image → prompts/visual.md edits
          drafts/<date>-<rank>-visual.json → scripts/revise-visual.mjs checks
          it and redraws drafts/<date>-<rank>.png → new image to Telegram.
+         "/thread 2" → lib/handoff.mjs: the idea as one .md file for a
+         Claude chat (no Claude run).
          By hand: npm run finalize -- <date> <rank> "<answer>" [revise|visual]
 after posting  pbpaste | npm run published -- <date> <rank>
          → config/style-samples/published.md (the voice follows Jan's edits)
@@ -97,7 +116,7 @@ extra fields.
 | Path | What |
 |---|---|
 | `inbox/<source>/` | Slot for other feeds (YouTube via Hermes, podcasts, X bookmarks): drop daily JSONL, see inbox/README.md |
-| `config/pillars.json` | Content pillars, keywords, boosts, drop-list, Serper topic queries |
+| `config/pillars.json` | Content pillars, keywords, boosts, drop-list, Serper topic queries, `mix` (region and lens word lists, max shares), `english_outlets` |
 | `config/style.md` | Jan's tone profile v1 |
 | `config/style-samples/posts.md` | Jan's own posts, transcribed, with impressions |
 | `prompts/` | The Claude steps: ideas, finalize, revise (text), visual (image data) |
@@ -106,6 +125,8 @@ extra fields.
 | `lib/ideas.mjs` | Validation of Claude's output, Telegram and markdown rendering |
 | `lib/grounding.mjs` | Checks every source URL, quote and figure (draft and visual) of an idea against the candidates |
 | `lib/article.mjs` | Reads the article and its primary source for the top candidates, plus the page's own date and language |
+| `lib/english-source.mjs` | English piece from a listed outlet for a German top story; null on any failure, the story stays German |
+| `lib/handoff.mjs` | One idea as a Markdown file to continue editing in a Claude chat (`/thread` in Telegram) |
 | `lib/freshness.mjs` | The hard date gate: feed date, date in the link, the page's own date; oldest wins |
 | `lib/language.mjs` | German or English, from the text |
 | `lib/visuals.mjs`, `lib/chrome.mjs`, `design/` | Visual templates, PNG rendering, tokens, fonts, examples |

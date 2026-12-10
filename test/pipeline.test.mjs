@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { dedupe, heuristicScore, makeItem, normalizeUrl, readDigest } from "../lib/items.mjs";
+import { balance, classify, dedupe, heuristicScore, makeItem, normalizeUrl, readDigest } from "../lib/items.mjs";
+import { findEnglishSource, useEnglishSource } from "../lib/english-source.mjs";
 import { scoreWithLocalModel } from "../lib/local-model.mjs";
 import { telegramMessages, validateIdeas } from "../lib/ideas.mjs";
 
@@ -319,4 +320,75 @@ test("grounding reports a source that is stale or has no date", () => {
   assert.ok(checkGrounding(doc, c).some((p) => /source is from 2023-02-08, not news/.test(p)));
   hit.freshness = { status: "undated", published: null };
   assert.ok(checkGrounding(doc, c).some((p) => /no date anywhere/.test(p)));
+});
+
+// ── 10 Dec 2026: mix, and German stories with an English piece ───────────────
+
+test("language: the headline and the feed decide, not the digest's English summary", () => {
+  const de = makeItem({ url: "https://x.de/1", title: "BaFin erteilt der Bank die Lizenz für die Verwahrung von Kryptowerten", summary: "The regulator has granted the bank a licence for the custody of crypto assets and it will start with the service in the first quarter.", language: "de" }, "digest");
+  assert.equal(de.language, "de");
+  // Too short to call from the headline: the feed's label is next.
+  assert.equal(makeItem({ url: "https://x.de/2", title: "DZ Bank: MiCA-Lizenz", summary: "The bank has received its licence and will offer the service to the cooperative banks in the network.", language: "de" }, "digest").language, "de");
+  assert.equal(makeItem({ url: "https://x.com/3", title: "MiCA CASP", summary: "The regulator has granted the bank a licence for the custody of crypto assets." }, "digest").language, "en");
+});
+
+test("classify: region and lens by whole words", () => {
+  const c = (title) => classify(makeItem({ url: "https://x.com/" + title.length, title }, "d"), cfg);
+  assert.deepEqual(c("BaFin erteilt Sparkassen neue Auflagen zur Kryptoverwahrung"), { region: "de", lens: "regulation" });
+  assert.deepEqual(c("Société Générale launches euro stablecoin on a second chain"), { region: "europe", lens: "peers" });
+  assert.deepEqual(c("Euro stablecoin volume hits record as issuance doubles in the EU"), { region: "europe", lens: "market" });
+  // "eu" in "neue", "ing" in "trading": no hit.
+  assert.equal(c("Neue trading app in Singapore").region, "global");
+});
+
+test("balance: Germany and regulation give way to near-equal alternatives, never to filler", () => {
+  const it = (score, region, lens) => ({ score, region, lens });
+  const day = [it(9, "de", "regulation"), it(8.8, "de", "regulation"), it(8.5, "de", "regulation"), it(8, "de", "regulation"), it(7, "europe", "market"), it(6.5, "europe", "peers"), it(2, "global", "practice")];
+  const picked = balance(day, 4, { germany: 0.5, regulation: 0.5 });
+  assert.deepEqual(picked.map((x) => x.score), [9, 8.8, 7, 6.5]);
+  // The alternatives are far weaker: the list stays as scored.
+  const thin = [it(9, "de", "regulation"), it(8.8, "de", "regulation"), it(8.5, "de", "regulation"), it(2, "europe", "market")];
+  assert.deepEqual(balance(thin, 3, { germany: 0.5, regulation: 0.5 }).map((x) => x.score), [9, 8.8, 8.5]);
+  assert.deepEqual(balance(day, 3, {}).map((x) => x.score), [9, 8.8, 8.5]);
+});
+
+test("English piece for a German story: found only at a listed outlet and only when the model says same event", async () => {
+  const german = () => makeItem({ url: "https://handelsblatt.example/dz", title: "DZ Bank erhält die MiCA-Lizenz der BaFin für die Verwahrung von Kryptowerten", source: "Handelsblatt", language: "de" }, "digest");
+  const now = new Date("2026-12-10T07:00:00Z");
+  const calls = [];
+  const fake = (pick) => async (url, init) => {
+    const body = JSON.parse(init.body);
+    calls.push(url);
+    if (url.includes("serper")) {
+      assert.equal(body.q, "DZ Bank BaFin MiCA licence crypto custody");
+      return new Response(JSON.stringify({ news: [
+        { link: "https://cryptoblog.example/dz", title: "DZ Bank gets MiCA licence", snippet: "The bank has the licence.", source: "Blog", date: "1 day ago" },
+        { link: "https://www.reuters.com/business/dz-bank-mica", title: "DZ Bank wins MiCA licence for crypto custody", snippet: "Germany's DZ Bank said it has received the licence from BaFin.", source: "Reuters", date: "1 day ago" },
+        { link: "https://www.reuters.com/old", title: "DZ Bank plans crypto custody", snippet: "The bank said it will apply.", source: "Reuters", date: "3 weeks ago" },
+      ] }));
+    }
+    const prompt = body.messages[0].content;
+    const answer = /search query/.test(prompt) ? { query: "DZ Bank BaFin MiCA licence crypto custody" } : { i: pick };
+    if (!/search query/.test(prompt)) assert.ok(!/cryptoblog|plans crypto custody/.test(prompt), "only listed outlets, only this week");
+    return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(answer) } }] }));
+  };
+  const opts = (pick) => ({ serperKey: "k", outlets: cfg.english_outlets, model: { baseUrl: "http://litellm" }, now, fetchImpl: fake(pick) });
+
+  const c = german();
+  const en = await findEnglishSource(c, opts(0));
+  assert.equal(en.url, "https://reuters.com/business/dz-bank-mica");
+  const undo = useEnglishSource(c, en);
+  assert.equal(c.url, en.url);
+  assert.equal(c.links[0], en.url);
+  assert.ok(c.links.includes("https://handelsblatt.example/dz"));
+  assert.equal(c.english_source.german_title, "DZ Bank erhält die MiCA-Lizenz der BaFin für die Verwahrung von Kryptowerten");
+  undo("could not be read");
+  assert.equal(c.url, "https://handelsblatt.example/dz");
+  assert.equal(c.language, "de");
+  assert.equal(c.english_source, undefined);
+
+  // The model sees no same event, or there is no model or no key: the story stays German.
+  assert.equal(await findEnglishSource(german(), opts(null)), null);
+  assert.equal(await findEnglishSource(german(), { ...opts(0), model: {} }), null);
+  assert.equal(await findEnglishSource(german(), { ...opts(0), serperKey: "" }), null);
 });

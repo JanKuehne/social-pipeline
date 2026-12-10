@@ -7,6 +7,9 @@
  *     → drop anything older than 7 days (feed date, date in the link)
  *     → drop stories already turned into ideas in the last 14 days
  *     → score: local-worker via LiteLLM, heuristic where the model gives nothing
+ *     → mix: Germany and regulation each at most half the list, where nearly
+ *       as good alternatives exist (config/pillars.json → mix)
+ *     → German top story: look for a serious English piece on the same event
  *     → article text + primary source for the top 5; the article's own date
  *       is the last freshness check, a stale one is dropped and the next moves up
  *     → state/candidates/<date>.json, the top N, for the Claude step
@@ -20,12 +23,15 @@
  *   node scripts/collect.mjs --top 15 --days 2
  *   node scripts/collect.mjs --max-age 10       # days a story may be old (default 7)
  *   node scripts/collect.mjs --no-fetch         # do not read the articles behind the top picks
+ *   node scripts/collect.mjs --no-balance       # plain score order
+ *   node scripts/collect.mjs --no-english       # do not look for English pieces on German stories
  */
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT, argValue, loadEnv, today } from "../lib/env.mjs";
-import { dedupe, heuristicScore, jaccard, readDigest, recentlyUsed, searchTopics, titleTokens } from "../lib/items.mjs";
+import { balance, classify, dedupe, heuristicScore, jaccard, readDigest, recentlyUsed, searchTopics, titleTokens } from "../lib/items.mjs";
+import { findEnglishSource, useEnglishSource } from "../lib/english-source.mjs";
 import { attachSource } from "../lib/article.mjs";
 import { DEFAULT_MAX_AGE_DAYS, freshness } from "../lib/freshness.mjs";
 import { scoreWithLocalModel } from "../lib/local-model.mjs";
@@ -118,6 +124,7 @@ const scored = fresh
     const score = m ? Math.round((m.score * 0.7 + h.score * 0.3) * 10) / 10 : h.score;
     return {
       ...it,
+      ...classify(it, cfg),
       score,
       pillar: m?.pillar || h.pillar,
       score_reason: m ? `${m.reason} | ${h.reason}` : h.reason,
@@ -126,7 +133,21 @@ const scored = fresh
   })
   .sort((a, b) => b.score - a.score);
 
-const ranked = scored.filter((it) => it.score > 0);
+const byScore = scored.filter((it) => it.score > 0);
+
+// ── Mix ───────────────────────────────────────────────────────────────────────
+// Not all Germany, not all regulation, where nearly-as-good alternatives exist
+// (config/pillars.json → mix.max_share). First the few that get read in full,
+// since those are the ones Claude writes about, then the rest of the list.
+const sourceTop = Number(argValue(args, "--sources") ?? 5);
+const maxShare = args.includes("--no-balance") ? {} : cfg.mix?.max_share || {};
+const head = balance(byScore, Math.min(sourceTop, top), maxShare);
+const body = balance(byScore, Math.max(0, top - head.length), maxShare, { taken: head });
+const ranked = [...head, ...body, ...byScore.filter((it) => !head.includes(it) && !body.includes(it))];
+const moved = [...head, ...body].filter((it) => byScore.indexOf(it) >= top).length;
+const count = (list, f) => list.filter(f).length;
+const mixOf = (list) => `${count(list, (x) => x.region === "de")} Germany, ${count(list, (x) => x.region === "europe")} Europe, ${count(list, (x) => x.region === "global")} global · ${["regulation", "market", "peers", "practice"].map((l) => `${count(list, (x) => x.lens === l)} ${l}`).join(", ")}`;
+note(`mix of the top ${Math.min(top, ranked.length)}: ${mixOf(ranked.slice(0, top))}${moved ? ` (${moved} moved up for balance)` : ""}`);
 
 // ── Source text and the article's own date for the top picks ──────────────────
 // The article itself, and the supervisor's own page where the article links to
@@ -134,8 +155,16 @@ const ranked = scored.filter((it) => it.score > 0);
 // Reading the page is also the last freshness check: an article that says it
 // is from 2023 is dropped and the next one moves up, until `sourceTop` picks
 // are read and verified (or we have tried three times as many).
-const sourceTop = Number(argValue(args, "--sources") ?? 5);
 const candidates = [];
+const english =
+  !args.includes("--no-english") && !args.includes("--no-search") && !args.includes("--no-model") && env.SERPER_DEV_KEY && env.LITELLM_BASE_URL
+    ? {
+        serperKey: env.SERPER_DEV_KEY,
+        outlets: cfg.english_outlets || [],
+        maxAgeDays: maxAge,
+        model: { baseUrl: env.LITELLM_BASE_URL, apiKey: env.LITELLM_API_KEY, model: env.LOCAL_SCORE_MODEL || "local-worker" },
+      }
+    : null;
 if (!args.includes("--no-fetch") && sourceTop > 0) {
   note(`sources: reading the top ${sourceTop}`);
   let verified = 0, tries = 0;
@@ -143,7 +172,23 @@ if (!args.includes("--no-fetch") && sourceTop > 0) {
     if (candidates.length >= top) break;
     if (verified < sourceTop && tries < sourceTop * 3) {
       tries++;
+      // German story: is there a serious English piece on the same event? Then
+      // that is the article, and the post is English. If not, or if the piece
+      // cannot be read, the story stays German and so does its post.
+      let undo = null;
+      if (english && c.language === "de") {
+        const en = await findEnglishSource(c, english);
+        if (en) {
+          undo = useEnglishSource(c, en);
+          note(`  english ✓ ${en.source}: ${en.title.slice(0, 70)}`);
+        } else c.english_tried = "no English piece from a listed outlet";
+      }
       await attachSource(c, { log: note });
+      if (undo && (!c.article_text || c.language !== "en")) {
+        undo(c.article_text ? "the piece is not in English" : `could not be read (${c.article_error})`);
+        note(`  english ✗ ${c.english_tried}: back to the German article`);
+        await attachSource(c, { log: note });
+      }
       const f = freshness(c, date, maxAge);
       if (f.status === "stale") {
         note(`  ✗ dropped, the page is dated ${f.published} (${f.basis}): ${c.title.slice(0, 60)}`);
@@ -175,4 +220,4 @@ writeFileSync(
   ),
 );
 note(`\n${candidates.length} candidates → ${outPath}`);
-for (const c of candidates) console.log(`  ${c.score.toFixed(1).padStart(4)}  S${c.pillar || "-"}  ${c.language}  ${c.freshness.published || "undated   "}  ${c.title.slice(0, 80)}  [${c.sources.join(", ")}]`);
+for (const c of candidates) console.log(`  ${c.score.toFixed(1).padStart(4)}  S${c.pillar || "-"}  ${c.language}  ${c.region.padEnd(6)} ${c.lens.padEnd(10)}  ${c.freshness.published || "undated   "}  ${c.title.slice(0, 80)}  [${c.sources.join(", ")}]`);

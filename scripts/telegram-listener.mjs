@@ -21,6 +21,7 @@ import { execFile } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT, loadEnv } from "../lib/env.mjs";
+import { handoffPack } from "../lib/handoff.mjs";
 import { HELP, checkFinal, route, splitFinal } from "../lib/reply.mjs";
 import { STATE_DIR, readMessageMap, rememberMessage, telegramClient } from "../lib/telegram.mjs";
 
@@ -95,6 +96,29 @@ const chunks = (text, size = 3900) => {
   return out;
 };
 
+const readOr = (path, fallback = null) => {
+  try {
+    return readFileSync(path, "utf8");
+  } catch {
+    return fallback;
+  }
+};
+
+/** The idea as one Markdown file, to continue the editing in a Claude chat. No Claude run, nothing changes here. */
+async function handoff(msg, r) {
+  const idea = findIdea(r.date, r.rank);
+  if (!idea) return tg.send(`There is no idea ${r.rank} in the run of ${r.date}.`, { replyTo: msg.message_id });
+  let visual = null;
+  try {
+    visual = JSON.parse(readOr(join(DATA, "drafts", `${r.date}-${r.rank}-visual.json`), "null"));
+  } catch {
+    /* the idea's own visual is used */
+  }
+  const pack = handoffPack({ date: r.date, idea, final: readOr(join(DATA, "drafts", `${r.date}-${r.rank}-final.md`)), style: readOr(join(ROOT, "config/style.md"), ""), visual });
+  await tg.sendDocument(`linkedin-${r.date}-${r.rank}.md`, pack, `Idea ${r.rank}, to continue in Claude: upload this file to a chat or thread and say what you want changed.`);
+  log(`handoff ${r.date} #${r.rank} sent`);
+}
+
 async function job(msg, r) {
   const idea = findIdea(r.date, r.rank);
   if (!idea) return tg.send(`There is no idea ${r.rank} in the run of ${r.date}.`, { replyTo: msg.message_id });
@@ -164,6 +188,7 @@ async function handle(update) {
   }
   if (r.action === "help") return tg.send(HELP);
   if (r.action === "hint") return tg.send(esc(r.reason), { replyTo: msg.message_id });
+  if (r.action === "handoff") return handoff(msg, r);
   return job(msg, r);
 }
 
