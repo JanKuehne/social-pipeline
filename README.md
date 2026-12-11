@@ -56,6 +56,13 @@ npm run visuals -- --spec my-visual.json --out ~/Desktop
 | a final draft | what to change ("kürzer", "drop the last line") | a new version of the text |
 | an image | what it should say ("role: Chief Business Officer") | a new image; the text stays as it is |
 
+| anything of an idea | `/thread` (or send `/thread 2`) | the idea as one Markdown file: text, facts with quotes, sources, visual data, tone rules |
+
+**Longer editing in Claude.** Upload that file to a Claude chat, or to a thread
+in the project, and say what you want. It tells Claude to stay with the listed
+facts and your tone rules. Copy the finished text from there; image changes
+still go through a reply to the image here.
+
 Without the reply function, start with the number: `2: your answer` (latest
 ideas). `/help` repeats this.
 
@@ -94,12 +101,28 @@ npm run finalize -- 2026-12-05 1 "shorter, and drop the last line" revise
 npm run finalize -- 2026-12-05 1 "role: Chief Business Officer" visual
 ```
 
+## Topic mix and language
+
+`config/pillars.json` → `mix` holds the word lists that sort a story by region
+(Germany, Europe, global) and kind (regulation, market, peers, practice), and
+`max_share`: Germany and regulation each take at most half of the candidate
+list when nearly as good alternatives exist. The morning log prints the mix.
+The ideas prompt asks for at most one German and at most one regulator-driven
+idea out of three, on the same condition. To shift the balance, edit the lists,
+`max_share` or `topic_queries` there.
+
+A post is written in the language of its news. For a German story among the
+top picks, the run first looks for a piece on the same event from an English
+outlet in `english_outlets` (one search, the local model judges "same
+event"). Found and readable: the idea is built on that piece, in English.
+Otherwise the post is German.
+
 ## Cost
 
 | Step | Runs on | Cost per day |
 |---|---|---|
 | News digest | existing ~/llm-stack job | 0 (already running) |
-| Topic search | Serper, 5 queries | ~0.5 cents |
+| Topic search | Serper, 7 queries, plus up to 5 lookups for an English piece on a German story | ~1 cent |
 | Scoring | local-worker via LiteLLM | 0 |
 | Ideas + drafts | Claude Code, subscription | 0 extra |
 

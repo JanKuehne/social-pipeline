@@ -66,7 +66,10 @@ function fakeTelegram(updates) {
       const method = req.url.split("/").pop();
       let result = true;
       if (method === "getUpdates") result = polls++ === 0 ? updates : [];
-      else if (method === "sendPhoto") {
+      else if (method === "sendDocument") {
+        sent.push({ chat_id: JAN, document: /filename="([^"]+)"/.exec(body)?.[1], body });
+        result = { message_id: nextId++ };
+      } else if (method === "sendPhoto") {
         sent.push({ chat_id: JAN, photo: true, text: /name="caption"\r\n\r\n([^\r]*)/.exec(body)?.[1] });
         result = { message_id: nextId++ };
       } else if (method === "sendMessage") {
@@ -214,4 +217,22 @@ test("revise-visual: Jan's casing lands on the image; a new figure or a broken s
   // The next change starts from the changed spec, not from the idea's original.
   assert.equal(reviseVisual(dir, "prepare", "2026-12-07", "2").status, 0);
   assert.equal(JSON.parse(readFileSync(spec, "utf8")).role, "Chief Business Officer");
+});
+
+test("route and listener: /thread hands the idea over as one file, with facts and tone rules, and runs no Claude", async () => {
+  assert.deepEqual(route(msg({ text: "/thread 2" }), ctx()), { action: "handoff", date: "2026-12-07", rank: 2 });
+  assert.deepEqual(route(msg({ text: "/thread", reply_to_message: { message_id: 201 } }), ctx()), { action: "handoff", date: "2026-12-07", rank: 2 });
+  assert.equal(route(msg({ text: "/thread" }), ctx()).action, "hint");
+  assert.equal(route(msg({ text: "/thread 2", chat: { id: 666, type: "private" } }), ctx()).action, "ignore");
+
+  const dir = workdir();
+  writeFileSync(join(dir, "state/ideas/2026-12-07.json"), JSON.stringify({ ideas: [{ rank: 2, title: "Banks hold", language: "de", draft: "Erster Entwurf.\n[JAN: …]", question_for_jan: "Was fragen Banken zuerst?", angles: ["A", "B"], recommended_angle: 1, facts: [{ claim: "45 tokens", quote: "45 EMTs, of which 24 euro" }], source_urls: ["https://example.com/a"], first_comment: "Quelle: Example", visual: { type: "quote", role: "Chief Business Officer" } }] }));
+  writeFileSync(join(dir, "drafts/2026-12-07-2-final.md"), "Der fertige Text.\n\n---\nQuelle: Example, https://example.com/a\n");
+  const tg = await fakeTelegram([fromJan(1, "/thread 2")]);
+  const r = await runListener(dir, tg.base, { FINALIZE_CMD: "/bin/false" });
+  tg.server.close();
+  assert.equal(r.code, 0, r.out);
+  assert.equal(tg.sent.length, 1);
+  assert.equal(tg.sent[0].document, "linkedin-2026-12-07-2.md");
+  for (const part of ["Der fertige Text.", "The post is in German", "45 EMTs, of which 24 euro", "Was fragen Banken zuerst?", "Angle 2 (recommended): B", "https://example.com/a", "Chief Business Officer", "## Tone rules"]) assert.ok(tg.sent[0].body.includes(part), part);
 });
